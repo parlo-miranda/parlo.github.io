@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — My words</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .page { width: 100%; max-width: 620px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; }
+  .exit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .exit:hover { opacity: 0.65; }
+  .review-link {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--burgundy);
+    text-decoration: none;
+    background: var(--dusty-rose);
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+
+  .title {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--burgundy);
+    text-align: center;
+    margin-top: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink);
+    opacity: 0.75;
+    margin-top: 10px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .tab {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--dusty-rose);
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+    opacity: 0.7;
+  }
+  .tab.active { background: var(--burgundy); color: var(--cream); opacity: 1; }
+
+  .count-wrap { text-align: center; }
+  .count {
+    text-align: center;
+    margin: 16px auto 0;
+    display: inline-block;
+    background: var(--sage);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 999px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+
+  .word-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 14px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.10);
+  }
+  .word-card:first-child { margin-top: 22px; }
+  .word-body { flex: 1; min-width: 0; }
+  .word-fr { font-size: 22px; font-weight: 700; }
+  .word-en { font-size: 15px; font-style: italic; margin-top: 4px; opacity: 0.85; }
+
+  .speak-btn, .remove-btn {
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+    font-family: "Georgia", "Times New Roman", serif;
+  }
+  .speak-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    background: var(--dusty-rose);
+  }
+  .remove-btn {
+    background: var(--sage);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 12px;
+  }
+  .speak-btn:hover, .remove-btn:hover { box-shadow: 0 5px 12px rgba(37, 40, 50, 0.18); }
+
+  .empty {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 18px;
+    font-style: italic;
+    opacity: 0.75;
+  }
+  .empty .emoji { display: block; font-size: 44px; margin-bottom: 10px; font-style: normal; }
+  .empty a {
+    display: inline-block;
+    margin-top: 18px;
+    background: var(--burgundy);
+    color: var(--cream);
+    text-decoration: none;
+    font-style: normal;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="index.html" class="exit">← Exit</a>
+    </div>
+    <h1 class="title" id="pageTitle">My words</h1>
+    <p class="subtitle" id="pageSub">Words you added with + at the end of a lesson. Tap 🔊 to hear them.</p>
+    <div class="tabs">
+      <button class="tab active" id="tabMine">⭐ My words</button>
+      <button class="tab" id="tabReview">📕 Words to review</button>
+    </div>
+    <div class="count-wrap"><span class="count" id="countBadge">0 words</span></div>
+    <div id="list"></div>
+  </div>
+
+<script>
+  const listEl = document.getElementById('list');
+  const countEl = document.getElementById('countBadge');
+  let currentAudio = null;
+
+  function playFile(name) {
+    if (!name) return;
+    if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
+    const a = new Audio('audio/' + name + '.mp3');
+    currentAudio = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  let tab = 'mine';
+
+  function render() {
+    const isMine = tab === 'mine';
+    document.getElementById('tabMine').classList.toggle('active', isMine);
+    document.getElementById('tabReview').classList.toggle('active', !isMine);
+    document.getElementById('pageTitle').textContent = isMine ? 'My words' : 'Words to review';
+    document.getElementById('pageSub').textContent = isMine
+      ? 'Words you added with + at the end of a lesson. Tap 🔊 to hear them.'
+      : 'Words you got wrong in the lessons. Tap 🔊 to hear them, and ✓ when you know them.';
+
+    const words = isMine
+      ? (window.ParloWords ? window.ParloWords.list() : [])
+      : (window.ParloWrong ? window.ParloWrong.list() : []);
+    if (isMine) words.sort((a, b) => (b.added || 0) - (a.added || 0));
+    else words.sort((a, b) => (b.count || 1) - (a.count || 1) || (b.lastSeen || 0) - (a.lastSeen || 0));
+    countEl.textContent = words.length + (words.length === 1 ? ' word' : ' words');
+
+    listEl.innerHTML = '';
+    if (!words.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML = isMine
+        ? '<span class="emoji">⭐</span>No words yet. At the end of a lesson, tap + to add words here.<br><a href="lessons.html">Go to lessons</a>'
+        : '<span class="emoji">🌸</span>No words to review right now — bravo !<br><a href="lessons.html">Go to lessons</a>';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    words.forEach(w => {
+      const card = document.createElement('div');
+      card.className = 'word-card';
+
+      const body = document.createElement('div');
+      body.className = 'word-body';
+      const fr = document.createElement('div');
+      fr.className = 'word-fr';
+      fr.textContent = w.fr;
+      const en = document.createElement('div');
+      en.className = 'word-en';
+      en.textContent = w.en || '';
+      body.appendChild(fr);
+      body.appendChild(en);
+
+      const speak = document.createElement('button');
+      speak.className = 'speak-btn';
+      speak.textContent = '🔊';
+      speak.setAttribute('aria-label', 'Play ' + w.fr);
+      speak.addEventListener('click', () => playFile(w.audio));
+
+      const remove = document.createElement('button');
+      remove.className = 'remove-btn';
+      if (isMine) {
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', () => {
+          window.ParloWords.remove(w);
+          render();
+        });
+      } else {
+        remove.textContent = '✓ I know it';
+        remove.addEventListener('click', () => {
+          window.ParloWrong.remove(w);
+          render();
+        });
+      }
+
+      card.appendChild(body);
+      card.appendChild(speak);
+      card.appendChild(remove);
+      listEl.appendChild(card);
+    });
+  }
+
+  render();
+
+  document.getElementById('tabMine').addEventListener('click', () => { tab = 'mine'; render(); });
+  document.getElementById('tabReview').addEventListener('click', () => { tab = 'review'; render(); });
+</script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>

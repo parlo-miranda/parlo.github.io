@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — AI Conversation</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+  body {
+    background: #E8DFC6;
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 560px;
+    height: 100dvh;
+    max-height: 900px;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(37, 40, 50, 0.25);
+  }
+  @media (min-width: 620px) {
+    .phone { border-radius: 18px; height: 92vh; }
+    body { padding: 20px; }
+  }
+
+  /* Header */
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--burgundy);
+    color: var(--cream);
+    padding: 12px 14px;
+    flex-shrink: 0;
+  }
+  .back {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 22px;
+    line-height: 1;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .back:hover { opacity: 0.75; }
+  .camille-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--dusty-rose);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.2);
+  }
+  .chat-header .who { flex: 1; min-width: 0; }
+  .chat-header .name { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .chat-header .status { font-size: 12px; font-style: italic; opacity: 0.85; margin-top: 2px; }
+
+  /* Messages */
+  .chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(222,148,166,0.10), transparent 40%),
+      radial-gradient(circle at 80% 60%, rgba(168,181,160,0.14), transparent 45%),
+      var(--cream);
+  }
+  .day-chip {
+    align-self: center;
+    background: rgba(37, 40, 50, 0.08);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .msg {
+    max-width: 82%;
+    padding: 9px 12px 6px;
+    border-radius: 14px;
+    font-size: 16px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 1px rgba(37, 40, 50, 0.10);
+    position: relative;
+  }
+  .msg.them {
+    align-self: flex-start;
+    background: #FFFFFF;
+    border-top-left-radius: 4px;
+  }
+  .msg.me {
+    align-self: flex-end;
+    background: var(--sage);
+    border-top-right-radius: 4px;
+  }
+  .msg .meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: flex-end;
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 2px;
+  }
+  .msg .speak {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 0 2px;
+    opacity: 0.8;
+  }
+  .msg .speak:hover { opacity: 1; }
+  .correction { color: var(--burgundy); }
+
+  /* Typing */
+  .typing { display: flex; gap: 4px; padding: 12px 14px; }
+  .typing span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ink); opacity: 0.4;
+    animation: blink 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 0.75; } }
+
+  /* Composer */
+  .composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 10px 10px 12px;
+    background: #F2ECD8;
+    border-top: 1px solid rgba(37, 40, 50, 0.08);
+    flex-shrink: 0;
+  }
+  .mic-btn, .send-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .mic-btn { background: var(--dusty-rose); color: var(--ink); }
+  .mic-btn.recording {
+    background: var(--burgundy);
+    color: var(--cream);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(142, 61, 86, 0.5); }
+    70% { box-shadow: 0 0 0 12px rgba(142, 61, 86, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(142, 61, 86, 0); }
+  }
+  .send-btn { background: var(--burgundy); color: var(--cream); }
+  .send-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .composer input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    border-radius: 22px;
+    padding: 12px 16px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 16px;
+    color: var(--ink);
+    background: #FFFFFF;
+    box-shadow: inset 0 1px 3px rgba(37, 40, 50, 0.10);
+    outline: none;
+    max-height: 120px;
+  }
+  .composer input:focus { box-shadow: inset 0 1px 3px rgba(37, 40, 50, 0.10), 0 0 0 2px var(--dusty-rose); }
+
+  .record-note {
+    display: none;
+    text-align: center;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--burgundy);
+    padding: 0 12px 6px;
+    background: #F2ECD8;
+  }
+  .record-note.show { display: block; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <header class="chat-header">
+      <a href="index.html" class="back" aria-label="Back">←</a>
+      <div class="camille-avatar" aria-hidden="true">👩‍🏫</div>
+      <div class="who">
+        <div class="name">Camille</div>
+        <div class="status" id="camilleStatus">French tutor · online</div>
+      </div>
+      <button id="clearChat" class="back" title="New conversation" aria-label="Start a new conversation" style="font-size:18px;">🗑</button>
+    </header>
+
+    <main class="chat-body" id="chatBody"></main>
+    <div class="record-note" id="recordNote">🎤 Listening… tap the mic again to stop.</div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <button type="button" class="mic-btn" id="micBtn" title="Hold a conversation with Camille" aria-label="Speak">🎤</button>
+      <input id="input" type="text" placeholder="Écrivez un message…" aria-label="Message">
+      <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">➤</button>
+    </form>
+  </div>
+
+<script src="profile-widget.js?v=4"></script>
+<script>
+  const CHAT_KEY = 'parlo.aiChat';
+  // Static builds (GitHub Pages) talk to DeepSeek directly with a key kept on this device.
+  const STATIC_MODE = location.hostname.endsWith('github.io');
+  const SYSTEM_PROMPT = [
+    'You are Camille, a friendly French tutor for a teenager who is an absolute beginner (CEFR A1).',
+    'Rules:',
+    '- Reply ONLY in very simple French (A1 level), short sentences (max 2 sentences). Never add English translations or hints by default.',
+    '- Only when the student explicitly says they don\'t understand (e.g. "I don\'t understand", "je ne comprends pas", "what does that mean?"), then give the English translation/explanation of your last message — and keep it brief.',
+    '- If the student writes in English, still answer in simple French and gently encourage them to try French.',
+    '- If the student makes a mistake in French, add a gentle correction line starting with "✏️ Correction:" — show the corrected sentence and a very short explanation in English.',
+    '- Stay warm, encouraging and brief. Ask one simple question to keep the conversation going.',
+    '- Only use vocabulary suitable for a beginner. Do not use emojis except the ✏️ correction marker.'
+  ].join('\n');
+
+  function deepseekKey() {
+    let key = '';
+    try { key = localStorage.getItem('parlo.apiKey') || ''; } catch (e) {}
+    if (!key) {
+      key = (prompt('Paste your DeepSeek API key (starts with sk-).\nIt is saved only on this device and never uploaded anywhere else.') || '').trim();
+      if (key) { try { localStorage.setItem('parlo.apiKey', key); } catch (e) {} }
+    }
+    return key;
+  }
+
+  async function camilleChat(payload) {
+    if (!STATIC_MODE) {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.reply) throw new Error(data.error || 'no reply');
+      return data.reply;
+    }
+    const key = deepseekKey();
+    if (!key) throw new Error('DeepSeek API key needed');
+    const msgs = [{ role: 'system', content: SYSTEM_PROMPT }];
+    if (payload.start) {
+      const nm = (payload.name || '').trim();
+      msgs.push({ role: 'user', content:
+        '(The student just opened the chat. Greet them' + (nm ? ' — their name is ' + nm : '') +
+        ' — then start a simple, friendly conversation: pick one easy A1 topic (greetings, name, age, how they are, likes) and ask your first question right away. Do not wait for the student. Keep it short and in simple French.)' });
+    } else {
+      (payload.messages || []).slice(-24).forEach(m => {
+        if ((m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+          msgs.push({ role: m.role, content: m.content });
+      });
+    }
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model: 'deepseek-flash', messages: msgs, temperature: 0.7, max_tokens: 400, stream: false })
+    });
+    const data = await res.json();
+    const reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if (!reply) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+    return reply;
+  }
+  const MAX_HISTORY = 60;
+  const chatBody = document.getElementById('chatBody');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('sendBtn');
+  const micBtn = document.getElementById('micBtn');
+  const recordNote = document.getElementById('recordNote');
+  const statusEl = document.getElementById('camilleStatus');
+
+  let messages = [];
+  let busy = false;
+  let audioEl = null;
+
+  function loadChat() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CHAT_KEY) || 'null');
+      if (Array.isArray(saved)) messages = saved.filter(m => m && (m.role === 'user' || m.role === 'assistant'));
+    } catch (e) { messages = []; }
+  }
+  function saveChat() {
+    localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-MAX_HISTORY)));
+  }
+
+  function timeNow() {
+    const d = new Date();
+    return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+  }
+
+  function renderMessage(m) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + (m.role === 'user' ? 'me' : 'them');
+    const text = document.createElement('div');
+    // highlight correction lines
+    const parts = String(m.content).split(/✏️\s*Correction:/i);
+    if (parts.length > 1) {
+      text.textContent = parts[0].trim();
+      const corr = document.createElement('div');
+      corr.className = 'correction';
+      corr.textContent = '✏️ Correction: ' + parts.slice(1).join(' ').trim();
+      text.appendChild(corr);
+    } else {
+      text.textContent = m.content;
+    }
+    div.appendChild(text);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    if (m.role === 'assistant' && m.audio !== false) {
+      const sp = document.createElement('button');
+      sp.className = 'speak';
+      sp.textContent = '🔊';
+      sp.title = 'Play';
+      sp.addEventListener('click', () => playText(m.content));
+      meta.appendChild(sp);
+    }
+    const t = document.createElement('span');
+    t.textContent = m.time || '';
+    meta.appendChild(t);
+    div.appendChild(meta);
+
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  let opening = false;
+  async function startOpening() {
+    if (opening) return;
+    opening = true;
+    showTyping(true);
+    try {
+      const name = localStorage.getItem('parlo.studentName') || '';
+      const replyText = await camilleChat({ start: true, name: name === 'Student' ? '' : name });
+      showTyping(false);
+      const hello = { role: 'assistant', content: replyText, time: timeNow() };
+      messages.push(hello);
+      saveChat();
+      renderMessage(hello);
+      playText(hello.content);
+    } catch (err) {
+      showTyping(false);
+      const hello = {
+        role: 'assistant',
+        audio: false,
+        content: "Bonjour ! Je m'appelle Camille. Comment tu t'appelles ?",
+        time: timeNow()
+      };
+      messages.push(hello);
+      saveChat();
+      renderMessage(hello);
+    } finally {
+      opening = false;
+    }
+  }
+
+  function renderAll() {
+    chatBody.innerHTML = '';
+    const chip = document.createElement('div');
+    chip.className = 'day-chip';
+    chip.textContent = 'Today';
+    chatBody.appendChild(chip);
+    if (!messages.length) {
+      startOpening();
+      return;
+    }
+    messages.forEach(renderMessage);
+  }
+
+  function showTyping(on) {
+    let el = document.getElementById('typingMsg');
+    if (on) {
+      if (el) return;
+      el = document.createElement('div');
+      el.id = 'typingMsg';
+      el.className = 'msg them typing';
+      el.innerHTML = '<span></span><span></span><span></span>';
+      chatBody.appendChild(el);
+      chatBody.scrollTop = chatBody.scrollHeight;
+      statusEl.textContent = 'typing…';
+    } else if (el) {
+      el.remove();
+      statusEl.textContent = 'French tutor · online';
+    }
+  }
+
+  async function sendMessage(text) {
+    text = (text || '').trim();
+    if (!text || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    const userMsg = { role: 'user', content: text, time: timeNow() };
+    messages.push(userMsg);
+    saveChat();
+    renderMessage(userMsg);
+    input.value = '';
+
+    // stop any playing audio
+    if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+    showTyping(true);
+    try {
+      const replyText = await camilleChat({
+        messages: messages.map(m => ({ role: m.role, content: m.content }))
+      });
+      showTyping(false);
+      const reply = { role: 'assistant', content: replyText, time: timeNow() };
+      messages.push(reply);
+      saveChat();
+      renderMessage(reply);
+      playText(replyText);
+    } catch (err) {
+      showTyping(false);
+      const errMsg = {
+        role: 'assistant',
+        audio: false,
+        content: "Désolée, je n'ai pas pu répondre. (Sorry, I couldn't reply — " + err.message + ')',
+        time: timeNow()
+      };
+      renderMessage(errMsg);
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  function speakOffline(clean) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'fr-FR';
+      const voices = window.speechSynthesis.getVoices() || [];
+      const fr = voices.find(v => (v.lang || '').toLowerCase().startsWith('fr'));
+      if (fr) u.voice = fr;
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  async function playText(text) {
+    // strip the English hint in brackets and the correction line before speaking
+    let clean = String(text).split('✏️')[0];
+    clean = clean.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    if (STATIC_MODE) { speakOffline(clean); return; }
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean })
+      });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      if (audioEl) { try { audioEl.pause(); } catch (e) {} }
+      audioEl = new Audio(url);
+      audioEl.play().catch(() => speakOffline(clean));
+    } catch (e) { speakOffline(clean); }
+  }
+
+  document.getElementById('composer').addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendMessage(input.value);
+  });
+
+  document.getElementById('clearChat').addEventListener('click', () => {
+    if (!confirm('Start a new conversation with Camille?')) return;
+    messages = [];
+    localStorage.removeItem(CHAT_KEY);
+    renderAll();
+  });
+
+  // ---- Microphone (Web Speech API) ----
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let listening = false;
+
+  function setListening(on) {
+    listening = on;
+    micBtn.classList.toggle('recording', on);
+    recordNote.classList.toggle('show', on);
+    micBtn.textContent = on ? '⏹' : '🎤';
+    statusEl.textContent = on ? 'listening…' : 'French tutor · online';
+  }
+
+  if (SR) {
+    micBtn.addEventListener('click', () => {
+      if (listening) {
+        try { recognition.stop(); } catch (e) {}
+        setListening(false);
+        return;
+      }
+      if (!window.isSecureContext) {
+        alert('Voice input is blocked on insecure pages (http:// with an IP address).\n\n' +
+          'Open Parlo with https:// (port 8443) or via http://localhost:8080 on the same computer.');
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = 'fr-FR';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => setListening(true);
+      recognition.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        setListening(false);
+        sendMessage(transcript);
+      };
+      recognition.onerror = (ev) => {
+        setListening(false);
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          alert('Microphone was blocked.\n\n' +
+            '1) If you see a 🎤/🔒 icon in the address bar, click it and allow Microphone, then reload.\n' +
+            '2) Check your system settings allow the browser to use the microphone.\n' +
+            '3) If this page is opened by an IP address (http://…), browsers block the mic there — ' +
+            'open it via https:// instead, or use localhost on the same computer.');
+        } else if (ev.error === 'network') {
+          alert('The speech service could not be reached. Chrome uses Google\'s speech servers — ' +
+            'if they are blocked on your network, type your message instead.');
+        } else if (ev.error !== 'aborted' && ev.error !== 'no-speech') {
+          alert('Microphone error: ' + ev.error);
+        }
+      };
+      recognition.onend = () => setListening(false);
+      try { recognition.start(); } catch (e) { setListening(false); }
+    });
+  } else {
+    micBtn.addEventListener('click', () => {
+      alert('Voice input needs Chrome (or another browser with speech recognition). Type your message instead.');
+    });
+  }
+
+  loadChat();
+  renderAll();
+</script>
+</body>
+</html>

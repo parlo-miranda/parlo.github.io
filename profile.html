@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — Profile</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .page { width: 100%; max-width: 620px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; }
+  .exit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .exit:hover { opacity: 0.65; }
+
+  .title {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--burgundy);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .avatar {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--dusty-rose);
+    margin: 28px auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+    cursor: pointer;
+  }
+  .avatar .accessory {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  .avatar .accessory svg { display: block; }
+
+  /* Customise modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(37, 40, 50, 0.45);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 22px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow: auto;
+    box-shadow: 0 10px 30px rgba(37, 40, 50, 0.3);
+  }
+  .modal h2 { font-size: 24px; color: var(--burgundy); text-align: center; }
+  .modal h3 { font-size: 16px; color: var(--ink); margin: 18px 0 8px; }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: 2px solid transparent;
+    background: transparent;
+    border-radius: 10px;
+    padding: 6px 2px;
+    cursor: pointer;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 11px;
+    color: var(--ink);
+    text-align: center;
+  }
+  .swatch .dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .swatch.selected { border-color: var(--burgundy); background: rgba(142, 61, 86, 0.08); }
+
+  .accessories {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .acc-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border: 2px solid transparent;
+    background: var(--sage);
+    border-radius: 12px;
+    padding: 10px 8px;
+    cursor: pointer;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .acc-btn.selected { border-color: var(--burgundy); background: var(--dusty-rose); }
+  .acc-btn svg { width: 48px; height: 30px; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-actions button {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .modal-actions .save { background: var(--burgundy); color: var(--cream); }
+  .modal-actions .cancel { background: var(--sage); color: var(--ink); }
+
+  .student {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 14px;
+  }
+
+  .pen {
+    border: none;
+    background: transparent;
+    color: var(--burgundy);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 2px 6px;
+    vertical-align: middle;
+  }
+  .pen:hover { opacity: 0.6; }
+
+  .name-input {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--burgundy);
+    border-radius: 10px;
+    padding: 4px 10px;
+    width: 220px;
+    text-align: center;
+  }
+
+  .stats {
+    margin-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .stat {
+    background: var(--dusty-rose);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+
+  .stat .value { font-size: 30px; font-weight: 700; color: var(--cream); }
+  .streak-card {
+    margin-top: 26px;
+    background: var(--burgundy);
+    border-radius: 14px;
+    padding: 22px;
+    text-align: center;
+    color: var(--cream);
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+  .streak-title { font-size: 16px; font-style: italic; opacity: 0.9; }
+  .streak-value { font-size: 36px; font-weight: 700; margin-top: 6px; }
+  .streak-note { margin-top: 8px; font-size: 14px; font-style: italic; opacity: 0.9; min-height: 20px; }
+  .save-btn {
+    margin-top: 14px;
+    background: var(--cream);
+    color: var(--burgundy);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .save-btn:hover { box-shadow: 0 6px 14px rgba(37, 40, 50, 0.18); }
+
+  .stat .label { margin-top: 6px; font-size: 14px; font-style: italic; color: var(--cream); opacity: 0.9; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="index.html" class="exit">← Exit</a>
+    </div>
+
+    <h1 class="title">Profile</h1>
+    <div class="avatar" id="avatarBtn" title="Customise character" role="button" tabindex="0">
+      <span class="face" aria-hidden="true">👤</span>
+      <span class="accessory" id="accessoryLayer"></span>
+    </div>
+    <div class="student">
+      <span id="studentName">Student</span>
+      <button id="editName" class="pen" aria-label="Change name" title="Change name">✎</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="value" id="levelValue">1</div>
+        <div class="label">Level</div>
+      </div>
+      <div class="stat">
+        <div class="value" id="xpValue">0</div>
+        <div class="label">Total XP</div>
+      </div>
+      <div class="stat">
+        <div class="value" id="lessonsValue">0</div>
+        <div class="label">Lessons completed</div>
+      </div>
+      <div class="stat">
+        <div class="value" id="unitValue">1</div>
+        <div class="label">Unit</div>
+      </div>
+    </div>
+    <div class="streak-card" id="streakCard">
+      <div class="streak-title">🔥 Day streak</div>
+      <div class="streak-value" id="streakValue">0 days</div>
+      <div class="streak-note" id="streakNote"></div>
+      <button class="save-btn" id="saveStreak" style="display:none;">Save streak — 50 XP</button>
+    </div>
+  </div>
+
+<div class="modal-backdrop" id="customiseModal">
+  <div class="modal" role="dialog" aria-label="Customise character">
+    <h2>Customise character</h2>
+    <h3>Background colour</h3>
+    <div class="swatches" id="swatches"></div>
+    <h3>Accessories</h3>
+    <div class="accessories" id="accessoryOptions"></div>
+    <div class="modal-actions">
+      <button class="cancel" id="cancelCustomise">Cancel</button>
+      <button class="save" id="saveCustomise">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  try {
+    const map = JSON.parse(localStorage.getItem('parlo.lessonXp') || '{}') || {};
+    const spent = Number(localStorage.getItem('parlo.xpSpent') || 0);
+    const total = Math.max(0, Object.values(map).reduce((sum, item) => sum + (Number(item && item.xp) || 0), 0) - spent);
+    const level = Math.floor(total / 200) + 1;
+    const done = JSON.parse(localStorage.getItem('parlo.completedLessons') || '[]') || [];
+    let unit = 1;
+    try { unit = JSON.parse(localStorage.getItem('parlo.unitUnlocked') || '1'); } catch (e) {}
+    document.getElementById('levelValue').textContent = level;
+    document.getElementById('xpValue').textContent = total;
+    document.getElementById('lessonsValue').textContent = Array.isArray(done) ? done.length : 0;
+    document.getElementById('unitValue').textContent = unit;
+  } catch (e) {}
+
+  function iso(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function dayShift(n) {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return iso(d);
+  }
+  function activeDays() {
+    try {
+      const list = JSON.parse(localStorage.getItem('parlo.activeDays') || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function totalXp() {
+    const map = JSON.parse(localStorage.getItem('parlo.lessonXp') || '{}') || {};
+    const spent = Number(localStorage.getItem('parlo.xpSpent') || 0);
+    return Math.max(0, Object.values(map).reduce((s, i) => s + (Number(i && i.xp) || 0), 0) - spent);
+  }
+  function renderStreak() {
+    const days = activeDays();
+    const has = (d) => days.includes(d);
+    let streak = 0;
+    let anchor;
+    if (has(dayShift(0))) anchor = 0;
+    else if (has(dayShift(-1))) anchor = -1;
+    else anchor = null;
+
+    if (anchor !== null) {
+      for (let i = anchor; has(dayShift(i)); i--) streak++;
+    }
+
+    const valueEl = document.getElementById('streakValue');
+    const noteEl = document.getElementById('streakNote');
+    const saveBtn = document.getElementById('saveStreak');
+    valueEl.textContent = streak + (streak === 1 ? ' day' : ' days');
+
+    if (anchor === null) {
+      // Missed at least yesterday — can we save the streak?
+      if (has(dayShift(-2))) {
+        noteEl.textContent = 'You missed yesterday — save your streak with 50 XP.';
+        if (totalXp() >= 50) {
+          saveBtn.style.display = '';
+          saveBtn.textContent = 'Save streak — 50 XP';
+        } else {
+          saveBtn.style.display = 'none';
+          noteEl.textContent += ' (Not enough XP: ' + totalXp() + ' XP)';
+        }
+      } else {
+        noteEl.textContent = 'Complete a lesson today to start a streak.';
+        saveBtn.style.display = 'none';
+      }
+    } else {
+      noteEl.textContent = 'Keep it going — complete a lesson every day.';
+      saveBtn.style.display = 'none';
+    }
+  }
+
+  document.getElementById('saveStreak').addEventListener('click', () => {
+    if (totalXp() < 50) return;
+    const days = activeDays();
+    const missed = dayShift(-1);
+    if (!days.includes(missed)) {
+      days.push(missed);
+      localStorage.setItem('parlo.activeDays', JSON.stringify(days));
+    }
+    const spent = Number(localStorage.getItem('parlo.xpSpent') || 0) + 50;
+    localStorage.setItem('parlo.xpSpent', String(spent));
+    // refresh displayed numbers
+    document.getElementById('xpValue').textContent = totalXp();
+    document.getElementById('levelValue').textContent = Math.floor(totalXp() / 200) + 1;
+    renderStreak();
+  });
+
+  renderStreak();
+
+  const NAME_KEY = 'parlo.studentName';
+  const nameSpan = document.getElementById('studentName');
+  const penBtn = document.getElementById('editName');
+
+  function currentName() {
+    return localStorage.getItem(NAME_KEY) || 'Student';
+  }
+  nameSpan.textContent = currentName();
+
+  penBtn.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.className = 'name-input';
+    input.value = currentName();
+    nameSpan.replaceWith(input);
+    penBtn.style.display = 'none';
+    input.focus();
+    input.select();
+
+    let saved = false;
+    function save() {
+      if (saved) return;
+      saved = true;
+      const value = input.value.trim() || 'Student';
+      localStorage.setItem(NAME_KEY, value);
+      nameSpan.textContent = value;
+      input.replaceWith(nameSpan);
+      penBtn.style.display = '';
+    }
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') save();
+      if (e.key === 'Escape') { input.value = currentName(); save(); }
+    });
+    input.addEventListener('blur', save);
+  });
+
+  // ---- Avatar customisation ----
+  const AVATAR_COLOURS = [
+    ["Burgundy", "#8E3D56"], ["Dusty rose", "#DE94A6"], ["Ombre gold", "#C9A24B"],
+    ["Sage green", "#A8B5A0"], ["Midnight blue", "#1F2A44"], ["Blush pink", "#F4C2C2"],
+    ["Mocha brown", "#7B5B3E"], ["Cherry red", "#C41E3A"], ["Apricot orange", "#F2A65A"],
+    ["Pumpkin orange", "#E07B39"], ["Honey yellow", "#E8C547"], ["Mint green", "#B7E4C7"],
+    ["Sky blue", "#87CEEB"], ["Lilac purple", "#C8A2C8"], ["Orchid purple", "#B44FA0"]
+  ];
+
+  const ACCESSORIES = [
+    ["none", "None", null],
+    ["sunglasses", "Sunglasses · fuchsia pink", "#FF00A0"],
+    ["camera", "Camera · ash grey", "#B2BEB5"],
+    ["bow", "Bow · scarlet red", "#D62828"],
+    ["flower", "Flower · plum purple", "#8E4585"]
+  ];
+
+  const AVATAR_KEY = "parlo.avatar";
+  let avatarState = { colour: "Dusty rose", accessory: "none" };
+  let draftState = null;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(AVATAR_KEY) || "null");
+    if (saved && saved.colour && saved.accessory !== undefined) avatarState = saved;
+  } catch (e) {}
+
+  function colourHex(name) {
+    const found = AVATAR_COLOURS.find(c => c[0] === name);
+    return found ? found[1] : "#DE94A6";
+  }
+
+  function accessorySvg(id, color) {
+    if (id === "sunglasses")
+      return '<svg viewBox="0 0 64 26" width="48" height="20"><rect x="4" y="4" width="24" height="16" rx="5" fill="' + color + '"/><rect x="36" y="4" width="24" height="16" rx="5" fill="' + color + '"/><rect x="27" y="7" width="10" height="4" fill="' + color + '"/></svg>';
+    if (id === "camera")
+      return '<svg viewBox="0 0 64 40" width="44" height="27"><rect x="4" y="12" width="56" height="26" rx="6" fill="' + color + '"/><circle cx="32" cy="25" r="8" fill="#FAF5E0"/><circle cx="32" cy="25" r="4" fill="' + color + '"/><rect x="22" y="6" width="20" height="8" rx="2" fill="' + color + '"/></svg>';
+    if (id === "bow")
+      return '<svg viewBox="0 0 64 40" width="36" height="23"><path d="M32 20 L6 4 L6 36 Z" fill="' + color + '"/><path d="M32 20 L58 4 L58 36 Z" fill="' + color + '"/><circle cx="32" cy="20" r="7" fill="' + color + '"/></svg>';
+    if (id === "flower")
+      return '<svg viewBox="0 0 60 60" width="30" height="30"><circle cx="30" cy="16" r="12" fill="' + color + '"/><circle cx="44" cy="26" r="12" fill="' + color + '"/><circle cx="39" cy="42" r="12" fill="' + color + '"/><circle cx="21" cy="42" r="12" fill="' + color + '"/><circle cx="16" cy="26" r="12" fill="' + color + '"/><circle cx="30" cy="30" r="8" fill="#FAF5E0"/></svg>';
+    return "";
+  }
+
+  function applyAvatar(state) {
+    const avatar = document.getElementById("avatarBtn");
+    avatar.style.background = colourHex(state.colour);
+    const layer = document.getElementById("accessoryLayer");
+    let html = "";
+    if (state.accessory !== "none") {
+      const acc = ACCESSORIES.find(a => a[0] === state.accessory);
+      if (acc && acc[2]) {
+        if (state.accessory === "sunglasses") html = '<span style="position:absolute;display:block;width:48px;height:20px;top:38%;left:50%;transform:translate(-50%,-50%);font-size:0;">' + accessorySvg("sunglasses", acc[2]) + "</span>";
+        if (state.accessory === "camera") html = '<span style="position:absolute;display:block;width:44px;height:27px;bottom:0;left:50%;transform:translateX(-50%);font-size:0;">' + accessorySvg("camera", acc[2]) + "</span>";
+        if (state.accessory === "bow") html = '<span style="position:absolute;display:block;width:36px;height:23px;top:6%;right:10%;font-size:0;">' + accessorySvg("bow", acc[2]) + "</span>";
+        if (state.accessory === "flower") html = '<span style="position:absolute;display:block;width:30px;height:30px;top:4%;left:8%;font-size:0;">' + accessorySvg("flower", acc[2]) + "</span>";
+      }
+    }
+    layer.innerHTML = html;
+  }
+
+  applyAvatar(avatarState);
+
+  function renderCustomiser() {
+    const sw = document.getElementById("swatches");
+    sw.innerHTML = "";
+    AVATAR_COLOURS.forEach(([name, hex]) => {
+      const b = document.createElement("button");
+      b.className = "swatch" + (draftState.colour === name ? " selected" : "");
+      b.innerHTML = '<span class="dot" style="background:' + hex + '"></span>' + name;
+      b.addEventListener("click", () => { draftState.colour = name; applyAvatar(draftState); renderCustomiser(); });
+      sw.appendChild(b);
+    });
+
+    const accWrap = document.getElementById("accessoryOptions");
+    accWrap.innerHTML = "";
+    ACCESSORIES.forEach(([id, label, color]) => {
+      const b = document.createElement("button");
+      b.className = "acc-btn" + (draftState.accessory === id ? " selected" : "");
+      b.innerHTML = (id === "none" ? '<span style="font-size:20px;">🚫</span>' : accessorySvg(id, color)) + "<span>" + label + "</span>";
+      b.addEventListener("click", () => { draftState.accessory = id; applyAvatar(draftState); renderCustomiser(); });
+      accWrap.appendChild(b);
+    });
+  }
+
+  function openCustomise() {
+    draftState = { colour: avatarState.colour, accessory: avatarState.accessory };
+    renderCustomiser();
+    document.getElementById("customiseModal").classList.add("open");
+  }
+  function closeCustomise() {
+    applyAvatar(avatarState);
+    document.getElementById("customiseModal").classList.remove("open");
+  }
+
+  document.getElementById("avatarBtn").addEventListener("click", openCustomise);
+  document.getElementById("avatarBtn").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCustomise(); }
+  });
+  document.getElementById("cancelCustomise").addEventListener("click", closeCustomise);
+  document.getElementById("saveCustomise").addEventListener("click", () => {
+    avatarState = { ...draftState };
+    localStorage.setItem(AVATAR_KEY, JSON.stringify(avatarState));
+    closeCustomise();
+  });
+  document.getElementById("customiseModal").addEventListener("click", (e) => {
+    if (e.target.id === "customiseModal") closeCustomise();
+  });
+</script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>

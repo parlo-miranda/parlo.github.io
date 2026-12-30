@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — Unit 2 · Lesson 1</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    padding: 40px 24px 80px;
+  }
+
+  .page { width: 100%; max-width: 760px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; }
+  .exit {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .exit:hover { opacity: 0.65; }
+
+  .chip {
+    display: inline-block;
+    margin: 0 auto 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--dusty-rose);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .center { text-align: center; }
+
+  .lesson-title {
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--burgundy);
+  }
+  .lesson-sub {
+    font-style: italic;
+    opacity: 0.75;
+    margin-top: 6px;
+  }
+
+  section { margin-top: 44px; }
+  h2 { font-size: 24px; color: var(--burgundy); margin-bottom: 6px; }
+  .hint { font-size: 15px; font-style: italic; opacity: 0.75; margin-bottom: 18px; }
+
+  .words { display: flex; flex-direction: column; gap: 12px; }
+  .word-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--sage);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+  .word-num {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--burgundy);
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+  .word-body { flex: 1; min-width: 0; }
+  .word-fr { font-size: 22px; font-weight: 700; }
+  .word-en { font-size: 15px; font-style: italic; opacity: 0.8; }
+
+  .speak-btn {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .speak-btn:hover { box-shadow: 0 4px 8px rgba(37, 40, 50, 0.2); }
+
+  .tip {
+    margin-top: 14px;
+    padding: 14px 18px;
+    background: #FFF8E1;
+    border: 1px dashed var(--ochre);
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 20px 28px;
+    border: none;
+    border-radius: 14px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+    transition: box-shadow 0.15s ease;
+  }
+  .btn:hover { box-shadow: 0 6px 14px rgba(37, 40, 50, 0.18); }
+  .btn-burgundy { background: var(--burgundy); color: var(--cream); }
+  .btn-sage { background: var(--sage); color: var(--ink); }
+  .row-gap { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Quiz */
+  .quiz { display: none; }
+  .quiz.active { display: block; }
+
+  .quiz-card {
+    background: var(--sage);
+    border-radius: 14px;
+    padding: 26px 24px;
+    text-align: center;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+  .quiz-progress { font-size: 14px; font-style: italic; opacity: 0.8; margin-bottom: 14px; }
+
+  .play-letter {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: none;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 32px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(37, 40, 50, 0.15);
+    margin-bottom: 8px;
+  }
+  .quiz-ask { font-size: 17px; opacity: 0.85; }
+
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
+  .choice {
+    padding: 18px 10px;
+    border: none;
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .choice:hover { background: var(--dusty-rose); }
+  .choice:disabled { cursor: default; }
+  .choice.wrong { background: var(--dusty-rose); }
+
+  .feedback {
+    min-height: 28px;
+    margin-top: 18px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--burgundy);
+  }
+
+  .done { display: none; text-align: center; margin-top: 28px; }
+  .done.active { display: block; }
+  .done h3 { font-size: 30px; color: var(--burgundy); font-weight: 700; }
+  .done p { margin-top: 8px; font-style: italic; opacity: 0.8; }
+  .done .percent { margin-top: 18px; font-size: 64px; font-weight: 700; color: var(--burgundy); line-height: 1; }
+  .done .xp { margin-top: 10px; font-size: 26px; font-weight: 700; color: var(--ink); }
+
+  /* End-of-lesson word list */
+  .word-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .plus-btn {
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border: none;
+    border-radius: 50%;
+    background: var(--burgundy);
+    color: var(--cream);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .plus-btn:hover { box-shadow: 0 4px 8px rgba(37, 40, 50, 0.2); }
+  .plus-btn.added { background: var(--cream); color: var(--burgundy); font-size: 20px; }
+
+  @media (max-width: 480px) {
+    .choices { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="lessons.html" class="exit">← Exit</a>
+    </div>
+
+    <div class="center">
+      <span class="chip">Unit 2 · Lesson 1</span>
+      <h1 class="lesson-title">Les nombres 1–20</h1>
+      <p class="lesson-sub">Numbers 1–20</p>
+    </div>
+
+    <!-- Part 1: Learn 1–10 -->
+    <section id="part1">
+      <h2>Part 1 — Apprendre · 1–10</h2>
+      <p class="hint">Listen, then say it out loud. Tap the speaker to hear it again.</p>
+      <div class="words" id="words1"></div>
+      <div class="row-gap" style="margin-top: 22px;">
+        <button class="btn btn-burgundy" id="toPart2">Next — 11–20</button>
+      </div>
+    </section>
+
+    <!-- Part 2: Revise 11–20 -->
+    <section id="part2" style="display:none;">
+      <h2>Part 2 — Réviser · 11–20</h2>
+      <p class="hint">Some numbers are new — some follow a pattern.</p>
+      <div class="words" id="words2"></div>
+      <div class="tip">
+        💡 <strong>Un motif à reconnaître :</strong> 17 = dix-sept, 18 = dix-huit, 19 = dix-neuf —
+        simply “dix” + the small number!
+      </div>
+      <div class="row-gap" style="margin-top: 22px;">
+        <button class="btn btn-burgundy" id="toQuiz">Next — Practise</button>
+      </div>
+    </section>
+
+    <!-- Practice -->
+    <section id="quizSection" class="quiz">
+      <h2>Écoute &amp; lis — Practise</h2>
+      <p class="hint" id="quizHint">Listen or read, then choose the right one.</p>
+
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-progress" id="quizProgress"></div>
+        <button class="play-letter" id="playWord" aria-label="Play the number" style="display:none;">🔊</button>
+        <div class="quiz-ask" id="quizAsk"></div>
+        <div class="choices" id="choices"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+
+      <div class="done" id="done">
+        <h3 id="doneTitle"></h3>
+        <p id="doneSub"></p>
+        <div class="percent" id="donePercent"></div>
+        <div class="xp" id="doneXp"></div>
+        <div class="row-gap" style="margin-top: 22px;">
+          <button class="btn btn-sage" id="retryLesson" style="display:none;">Try the quiz again</button>
+          <button class="btn btn-sage" id="toWords">Next: the words learnt →</button>
+          <a href="lessons.html" class="btn btn-burgundy" id="endLesson" style="text-decoration:none;">End lesson</a>
+        </div>
+      </div>
+
+      <div id="wordsEnd" style="display:none;">
+        <h2>Les mots — this lesson</h2>
+        <p class="hint">Listen again, then tap + to add a word to My Words.</p>
+        <div class="words" id="endWordList"></div>
+        <div class="row-gap" style="margin-top: 22px;">
+          <a href="lessons.html" class="btn btn-burgundy" style="text-decoration:none;">End lesson</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+  // Unit 2 must be unlocked to open this page
+  try {
+    const u2ok = Number(JSON.parse(localStorage.getItem('parlo.unitUnlocked') || '1')) >= 2
+      || localStorage.getItem('parlo.a1Passed') === '1';
+    if (!u2ok) { location.replace('lessons.html'); }
+  } catch (e) { location.replace('lessons.html'); }
+  const WORDS = [
+    { n: 1,  fr: "un",       audio: "l6_un" },
+    { n: 2,  fr: "deux",     audio: "l6_deux" },
+    { n: 3,  fr: "trois",    audio: "l6_trois" },
+    { n: 4,  fr: "quatre",   audio: "l6_quatre" },
+    { n: 5,  fr: "cinq",     audio: "l6_cinq" },
+    { n: 6,  fr: "six",      audio: "l6_six" },
+    { n: 7,  fr: "sept",     audio: "l6_sept" },
+    { n: 8,  fr: "huit",     audio: "l6_huit" },
+    { n: 9,  fr: "neuf",     audio: "l6_neuf" },
+    { n: 10, fr: "dix",      audio: "l6_dix" },
+    { n: 11, fr: "onze",     audio: "l6_onze" },
+    { n: 12, fr: "douze",    audio: "l6_douze" },
+    { n: 13, fr: "treize",   audio: "l6_treize" },
+    { n: 14, fr: "quatorze", audio: "l6_quatorze" },
+    { n: 15, fr: "quinze",   audio: "l6_quinze" },
+    { n: 16, fr: "seize",    audio: "l6_seize" },
+    { n: 17, fr: "dix-sept", audio: "l6_dix_sept" },
+    { n: 18, fr: "dix-huit", audio: "l6_dix_huit" },
+    { n: 19, fr: "dix-neuf", audio: "l6_dix_neuf" },
+    { n: 20, fr: "vingt",    audio: "l6_vingt" }
+  ];
+  const LESSON_ID = "unit2-lesson-1";
+
+  let currentAudio = null;
+  function playFile(name) {
+    if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
+    const a = new Audio("audio/" + name + ".mp3");
+    currentAudio = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ---- Word cards ----
+  function renderWords(containerId, list) {
+    const el = document.getElementById(containerId);
+    list.forEach(w => {
+      const card = document.createElement("div");
+      card.className = "word-card";
+      card.innerHTML =
+        '<div class="word-num">' + w.n + '</div>' +
+        '<div class="word-body"><div class="word-fr">' + w.fr + '</div>' +
+        '<div class="word-en">' + w.n + ' — ' + w.fr + '</div></div>';
+      const btn = document.createElement("button");
+      btn.className = "speak-btn";
+      btn.textContent = "🔊";
+      btn.setAttribute("aria-label", "Play " + w.fr);
+      btn.addEventListener("click", () => playFile(w.audio));
+      card.appendChild(btn);
+      el.appendChild(card);
+    });
+  }
+  renderWords("words1", WORDS.slice(0, 10));
+  renderWords("words2", WORDS.slice(10));
+
+  // ---- Navigation ----
+  document.getElementById("toPart2").addEventListener("click", () => {
+    document.getElementById("part1").style.display = "none";
+    document.getElementById("part2").style.display = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.getElementById("toQuiz").addEventListener("click", () => {
+    document.getElementById("part1").style.display = "none";
+    document.getElementById("part2").style.display = "none";
+    document.getElementById("quizSection").classList.add("active");
+    startQuiz();
+  });
+
+  // ---- Quiz ----
+  const TOTAL = 10;
+  let questions = [];
+  let current = 0;
+  let locked = false;
+  let correctCount = 0;
+  let wrongThisQuestion = false;
+
+  function buildQuestions() {
+    const picked = shuffle(WORDS).slice(0, TOTAL);
+    questions = picked.map((w, idx) => {
+      const type = idx % 2 === 0 ? "listen" : "read";
+      const distractors = shuffle(WORDS.filter(x => x.n !== w.n)).slice(0, 3);
+      return { word: w, type, options: shuffle([w, ...distractors]) };
+    });
+  }
+
+  function startQuiz() {
+    buildQuestions();
+    current = 0;
+    correctCount = 0;
+    document.getElementById("done").classList.remove("active");
+    document.getElementById("quizCard").style.display = "";
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    if (current >= TOTAL) { finishQuiz(); return; }
+    locked = false;
+    wrongThisQuestion = false;
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("quizProgress").textContent =
+      "Question " + (current + 1) + " of " + TOTAL;
+
+    const q = questions[current];
+    const playBtn = document.getElementById("playWord");
+    const ask = document.getElementById("quizAsk");
+
+    if (q.type === "listen") {
+      playBtn.style.display = "";
+      ask.textContent = "Tap to hear the number again";
+      setTimeout(() => playFile(q.word.audio), 300);
+    } else {
+      playBtn.style.display = "none";
+      ask.textContent = "Which number is “" + q.word.fr + "” ?";
+    }
+
+    const choices = document.getElementById("choices");
+    choices.innerHTML = "";
+    q.options.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "choice";
+      b.textContent = q.type === "listen" ? opt.fr : opt.n;
+      b.addEventListener("click", () => handleAnswer(b, opt));
+      choices.appendChild(b);
+    });
+  }
+
+  document.getElementById("playWord").addEventListener("click", () => {
+    if (questions[current]) playFile(questions[current].word.audio);
+  });
+
+  function handleAnswer(btn, opt) {
+    if (locked) return;
+    const q = questions[current];
+    if (opt.n === q.word.n) {
+      locked = true;
+      if (!wrongThisQuestion) {
+        correctCount++;
+        if (window.ParloWrong) window.ParloWrong.remove({ fr: q.word.fr, audio: q.word.audio });
+      }
+      btn.style.background = "var(--cream)";
+      document.getElementById("feedback").textContent = "Correct !";
+      setTimeout(() => { current++; nextQuestion(); }, 700);
+    } else {
+      wrongThisQuestion = true;
+      if (window.ParloWrong) window.ParloWrong.add({ fr: q.word.fr, en: q.word.en || String(q.word.n), audio: q.word.audio });
+      btn.classList.add("wrong");
+      btn.disabled = true;
+      document.getElementById("feedback").textContent = "Try again";
+    }
+  }
+
+  // ---- XP / completion ----
+  const COMPLETED_KEY = "parlo.completedLessons";
+  const XP_KEY = "parlo.lessonXp";
+
+  function completedLessons() {
+    try {
+      const list = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function markCompleted(id) {
+    const list = completedLessons();
+    if (!list.includes(id)) { list.push(id); localStorage.setItem(COMPLETED_KEY, JSON.stringify(list)); }
+  }
+  function lessonXpMap() {
+    try {
+      const map = JSON.parse(localStorage.getItem(XP_KEY) || "{}");
+      return map && typeof map === "object" ? map : {};
+    } catch (e) { return {}; }
+  }
+  function recordActivity() {
+    try {
+      const key = "parlo.activeDays";
+      const list = JSON.parse(localStorage.getItem(key) || "[]");
+      const d = new Date();
+      const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      if (!list.includes(iso)) { list.push(iso); localStorage.setItem(key, JSON.stringify(list)); }
+    } catch (e) {}
+  }
+  function awardXp(id, xp, completed) {
+    const map = lessonXpMap();
+    const prev = map[id] || { xp: 0, completed: false };
+    map[id] = { xp: Math.max(prev.xp, xp), completed: prev.completed || completed };
+    localStorage.setItem(XP_KEY, JSON.stringify(map));
+    recordActivity();
+  }
+
+  function finishQuiz() {
+    const percent = Math.round((correctCount / TOTAL) * 100);
+    document.getElementById("quizCard").style.display = "none";
+
+    const done = document.getElementById("done");
+    const title = document.getElementById("doneTitle");
+    const sub = document.getElementById("doneSub");
+    const percentEl = document.getElementById("donePercent");
+    const xpEl = document.getElementById("doneXp");
+    const retry = document.getElementById("retryLesson");
+    const back = document.getElementById("endLesson");
+    let xp = 1;
+    let completed = false;
+
+    if (percent >= 90) { xp = 10; completed = true; title.textContent = "Wonderful! Amazing! Excellent!"; }
+    else if (percent >= 75) { xp = 5; completed = true; title.textContent = "Great job — done well!"; }
+    else if (percent >= 50) { xp = 3; completed = true; title.textContent = "Try harder next time!"; }
+    else { xp = 1; title.textContent = "Lesson incomplete"; }
+
+    if (completed) {
+      sub.textContent = "You got " + correctCount + " of " + TOTAL + " right. Unit 2 · Lesson 1 complete!";
+      markCompleted(LESSON_ID);
+      awardXp(LESSON_ID, xp, true);
+      retry.style.display = "none";
+      back.style.display = "";
+    } else {
+      sub.textContent = "You got " + correctCount + " of " + TOTAL + " right. Score 50% or more to complete this lesson.";
+      awardXp(LESSON_ID, xp, false);
+      retry.style.display = "";
+      back.style.display = "";
+    }
+
+    percentEl.textContent = percent + "%";
+    xpEl.textContent = "+" + xp + " XP";
+    done.classList.add("active");
+  }
+
+  document.getElementById("retryLesson").addEventListener("click", () => startQuiz());
+
+  // ---- End-of-lesson words page ----
+  function showEndWords() {
+    document.getElementById("done").classList.remove("active");
+    document.getElementById("wordsEnd").style.display = "block";
+    const wrap = document.getElementById("endWordList");
+    wrap.innerHTML = "";
+    WORDS.forEach(w => {
+      const card = document.createElement("div");
+      card.className = "word-card";
+      card.innerHTML =
+        '<div class="word-num">' + w.n + '</div>' +
+        '<div class="word-body"><div class="word-fr">' + w.fr + '</div>' +
+        '<div class="word-en">' + w.n + '</div></div>';
+
+      const actions = document.createElement("div");
+      actions.className = "word-actions";
+      const speak = document.createElement("button");
+      speak.className = "speak-btn";
+      speak.textContent = "🔊";
+      speak.addEventListener("click", () => playFile(w.audio));
+
+      const entry = { fr: w.fr, en: String(w.n), audio: w.audio };
+      const plus = document.createElement("button");
+      plus.className = "plus-btn";
+      const already = window.ParloWords && window.ParloWords.has(entry);
+      plus.textContent = already ? "✓" : "+";
+      if (already) plus.classList.add("added");
+      plus.title = already ? "Already in My Words" : "Add to My Words";
+      plus.addEventListener("click", () => {
+        if (window.ParloWords) window.ParloWords.add(entry);
+        plus.textContent = "✓";
+        plus.classList.add("added");
+        plus.title = "Added to My Words";
+      });
+
+      actions.appendChild(speak);
+      actions.appendChild(plus);
+      card.appendChild(actions);
+      wrap.appendChild(card);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.getElementById("toWords").addEventListener("click", showEndWords);
+</script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>

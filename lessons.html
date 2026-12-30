@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — Your Lessons</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    padding: 48px 24px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .exit {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    transition: opacity 0.15s ease;
+  }
+
+  .exit:hover { opacity: 0.65; }
+
+  .title {
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--burgundy);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* Empty state for now — no lessons yet */
+  .lesson-list {
+    margin-top: 40px;
+    min-height: 40vh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lesson-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--sage);
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+
+  .lesson-card:hover { box-shadow: 0 6px 14px rgba(37, 40, 50, 0.18); }
+
+  .lesson-card.locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+    filter: grayscale(0.3);
+  }
+
+  .lesson-num { font-size: 14px; font-style: italic; opacity: 0.8; }
+  .lesson-name { font-size: 22px; font-weight: 700; }
+
+  /* Switch between ongoing and completed lessons */
+  .tabs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 28px;
+  }
+
+  .tab {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--burgundy);
+    background: transparent;
+    border: 2px solid var(--burgundy);
+    border-radius: 999px;
+    padding: 10px 26px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .tab:hover { background: rgba(142, 61, 86, 0.08); }
+
+  .tab.active {
+    background: var(--burgundy);
+    color: var(--cream);
+  }
+
+  .empty-state {
+    text-align: center;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--ink);
+    opacity: 0.7;
+    padding: 48px 0;
+  }
+
+  .hidden { display: none; }
+
+  .unit-box {
+    margin-top: 48px;
+    background: var(--sage);
+    border-radius: 14px;
+    padding: 22px 24px;
+    text-align: center;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+  .unit-box h3 { font-size: 22px; color: var(--burgundy); }
+  .unit-box p { margin-top: 6px; font-size: 15px; font-style: italic; opacity: 0.85; }
+  .unit-box a.unit-link {
+    display: inline-block;
+    margin-top: 14px;
+    background: var(--burgundy);
+    color: var(--cream);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 18px;
+    padding: 14px 26px;
+    border-radius: 12px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="index.html" class="exit">← Exit</a>
+    </div>
+
+    <h1 class="title">Your Lessons</h1>
+
+    <div class="tabs" role="tablist" aria-label="Lesson filters">
+      <button type="button" class="tab active" id="tab-ongoing" role="tab" aria-selected="true">Ongoing</button>
+      <button type="button" class="tab" id="tab-completed" role="tab" aria-selected="false">Completed</button>
+    </div>
+
+    <div class="lesson-list" id="list-ongoing" aria-label="Ongoing lessons"></div>
+
+    <div class="lesson-list hidden" id="list-completed" aria-label="Completed lessons"></div>
+
+    <div class="unit-box" id="unitBox"></div>
+  </div>
+
+  <script src="lessons-data.js"></script>
+  <script src="unit2-data.js"></script>
+  <script>
+    const tabOngoing = document.getElementById('tab-ongoing');
+    const tabCompleted = document.getElementById('tab-completed');
+    const listOngoing = document.getElementById('list-ongoing');
+    const listCompleted = document.getElementById('list-completed');
+
+    const UNIT1_LESSONS = [
+      { id: 'lesson-1', num: 'Lesson 1', name: 'Greetings & the alphabet', href: 'lesson-1.html' }
+    ].concat((window.PARLO_LESSONS || []).map(l => ({
+      id: l.id, num: l.num, name: l.name, href: 'lesson.html?id=' + l.id
+    })));
+
+    const UNIT1_IDS = UNIT1_LESSONS.map(l => l.id);
+
+    const UNIT2_LESSONS = [
+      { id: 'unit2-lesson-1', num: 'Unit 2 · Lesson 1', name: 'Numbers 1–20', href: 'unit2-lesson-1.html' }
+    ].concat((window.PARLO_U2_LESSONS || []).map(l => ({
+      id: l.id, num: 'Unit 2 · ' + l.num, name: l.name, href: 'unit2-lesson.html?id=' + l.id
+    })));
+
+    const UNIT2_IDS = UNIT2_LESSONS.map(l => l.id);
+
+    function unitUnlocked() {
+      try { return Number(JSON.parse(localStorage.getItem('parlo.unitUnlocked') || '1')) >= 2
+        || localStorage.getItem('parlo.a1Passed') === '1'; }
+      catch (e) { return false; }
+    }
+
+    const LESSONS = UNIT1_LESSONS;
+
+    const COMPLETED_KEY = 'parlo.completedLessons';
+
+    function completedIds() {
+      try {
+        const list = JSON.parse(localStorage.getItem(COMPLETED_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+
+    function card(lesson, locked) {
+      const a = document.createElement(locked ? 'div' : 'a');
+      if (!locked) a.href = lesson.href;
+      a.className = 'lesson-card' + (locked ? ' locked' : '');
+      const n = document.createElement('span');
+      n.className = 'lesson-num';
+      n.textContent = locked ? '🔒 ' + lesson.num + ' — locked' : lesson.num;
+      const nm = document.createElement('span');
+      nm.className = 'lesson-name';
+      nm.textContent = lesson.name;
+      a.appendChild(n);
+      a.appendChild(nm);
+      return a;
+    }
+
+    function render() {
+      const done = completedIds();
+      const unlockedU2 = unitUnlocked();
+      const doneU1 = done.filter(id => UNIT1_IDS.includes(id)).length;
+      const test1 = {
+        id: 'unit-1-test',
+        num: 'Unit 1 Test',
+        name: unlockedU2 ? 'Passed ✓ — Unit 2 unlocked' : 'Unlock Unit 2',
+        href: 'unit-test.html',
+        locked: !(doneU1 >= 10 || unlockedU2),
+        passed: unlockedU2
+      };
+      const u2 = UNIT2_LESSONS.map(l => Object.assign({}, l, { locked: !unlockedU2 }));
+      const all = LESSONS.concat([test1]).concat(u2);
+      const ongoing = all.filter(l => (l.id === 'unit-1-test')
+        ? !l.passed
+        : (!done.includes(l.id) && !l.passed));
+      const completed = all.filter(l => (l.id === 'unit-1-test')
+        ? l.passed
+        : (done.includes(l.id) && !l.passed));
+
+      listOngoing.innerHTML = '';
+      listCompleted.innerHTML = '';
+
+      if (ongoing.length) ongoing.forEach(l => listOngoing.appendChild(card(l, l.locked)));
+      else {
+        const p = document.createElement('p');
+        p.className = 'empty-state';
+        p.textContent = 'No ongoing lessons — nice work!';
+        listOngoing.appendChild(p);
+      }
+
+      if (completed.length) completed.forEach(l => listCompleted.appendChild(card(l)));
+      else {
+        const p = document.createElement('p');
+        p.className = 'empty-state';
+        p.textContent = 'No completed lessons yet — finish a lesson and it will show up here.';
+        listCompleted.appendChild(p);
+      }
+    }
+
+    function show(which) {
+      const ongoing = which === 'ongoing';
+      tabOngoing.classList.toggle('active', ongoing);
+      tabCompleted.classList.toggle('active', !ongoing);
+      tabOngoing.setAttribute('aria-selected', String(ongoing));
+      tabCompleted.setAttribute('aria-selected', String(!ongoing));
+      listOngoing.classList.toggle('hidden', !ongoing);
+      listCompleted.classList.toggle('hidden', ongoing);
+    }
+
+    tabOngoing.addEventListener('click', () => show('ongoing'));
+    tabCompleted.addEventListener('click', () => show('completed'));
+
+    function renderUnit() {
+      const box = document.getElementById('unitBox');
+      box.innerHTML = '';
+
+      const unlockedU2 = unitUnlocked();
+      if (!unlockedU2) {
+        // Unit 1 Test now lives in the lesson list, between Lesson 10 and Unit 2
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = '';
+
+      const h = document.createElement('h3');
+      const p = document.createElement('p');
+
+      if (localStorage.getItem('parlo.unit2Passed') === '1') {
+        h.textContent = 'Unit 2 complete 🎉';
+        p.textContent = 'You passed the Unit 2 Test. Unit 3 is coming soon.';
+        box.appendChild(h); box.appendChild(p);
+        return;
+      }
+      const doneU2 = completedIds().filter(id => UNIT2_IDS.includes(id)).length;
+      if (doneU2 < UNIT2_IDS.length) {
+        h.textContent = 'Unit 2 Test';
+        p.textContent = 'Locked — complete all 9 Unit 2 lessons to unlock (' + doneU2 + '/' + UNIT2_IDS.length + ' done).';
+        box.appendChild(h); box.appendChild(p);
+      } else {
+        h.textContent = 'Unit 2 Test is ready!';
+        p.textContent = 'Score 80% or more to pass Unit 2.';
+        const a = document.createElement('a');
+        a.className = 'unit-link';
+        a.href = 'unit2-test.html';
+        a.textContent = 'Take the Unit 2 Test';
+        box.appendChild(h); box.appendChild(p); box.appendChild(a);
+      }
+    }
+
+    const originalRender = render;
+    function renderAll() {
+      originalRender();
+      renderUnit();
+    }
+
+    renderAll();
+    window.addEventListener('pageshow', renderAll);
+    window.addEventListener('focus', renderAll);
+  </script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>

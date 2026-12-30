@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — Words to review</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .page { width: 100%; max-width: 620px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; }
+  .exit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .exit:hover { opacity: 0.65; }
+
+  .title {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--burgundy);
+    text-align: center;
+    margin-top: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink);
+    opacity: 0.75;
+    margin-top: 10px;
+  }
+
+  .count {
+    text-align: center;
+    margin: 16px auto 0;
+    display: inline-block;
+    background: var(--sage);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 999px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+  .count-wrap { text-align: center; }
+
+  .word-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 14px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.10);
+  }
+  .word-card:first-child { margin-top: 22px; }
+  .word-body { flex: 1; min-width: 0; }
+  .word-fr { font-size: 22px; font-weight: 700; }
+  .word-en { font-size: 15px; font-style: italic; margin-top: 4px; opacity: 0.85; }
+  .word-meta { font-size: 12px; margin-top: 6px; color: var(--burgundy); opacity: 0.8; }
+
+  .speak-btn, .know-btn {
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+    font-family: "Georgia", "Times New Roman", serif;
+  }
+  .speak-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    background: var(--dusty-rose);
+  }
+  .know-btn {
+    background: var(--sage);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 12px;
+  }
+  .speak-btn:hover, .know-btn:hover { box-shadow: 0 5px 12px rgba(37, 40, 50, 0.18); }
+
+  .empty {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 18px;
+    font-style: italic;
+    opacity: 0.75;
+  }
+  .empty .emoji { display: block; font-size: 44px; margin-bottom: 10px; font-style: normal; }
+  .empty a {
+    display: inline-block;
+    margin-top: 18px;
+    background: var(--burgundy);
+    color: var(--cream);
+    text-decoration: none;
+    font-style: normal;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 12px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar" style="justify-content: space-between;">
+      <a href="index.html" class="exit">← Exit</a>
+      <a href="my-words.html" style="font-size:14px;font-weight:700;color:var(--burgundy);text-decoration:none;background:var(--sage);padding:8px 14px;border-radius:999px;box-shadow:0 2px 0 rgba(37,40,50,0.12);">📒 My words</a>
+    </div>
+    <h1 class="title">Words to review</h1>
+    <p class="subtitle">Words you got wrong in the lessons. Tap 🔊 to hear them, and ✓ when you know them.</p>
+    <div class="count-wrap"><span class="count" id="countBadge">0 words</span></div>
+    <div id="list"></div>
+  </div>
+
+<script>
+  const listEl = document.getElementById('list');
+  const countEl = document.getElementById('countBadge');
+  let currentAudio = null;
+
+  function playFile(name) {
+    if (!name) return;
+    if (currentAudio) { try { currentAudio.pause(); } catch (e) {} }
+    const a = new Audio('audio/' + name + '.mp3');
+    currentAudio = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  function render() {
+    const words = window.ParloWrong ? window.ParloWrong.list() : [];
+    words.sort((a, b) => (b.count || 1) - (a.count || 1) || (b.lastSeen || 0) - (a.lastSeen || 0));
+    countEl.textContent = words.length + (words.length === 1 ? ' word' : ' words');
+
+    listEl.innerHTML = '';
+    if (!words.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML =
+        '<span class="emoji">🌸</span>' +
+        'No words to review right now — bravo !' +
+        '<br><a href="lessons.html">Go to lessons</a>';
+      listEl.appendChild(empty);
+      return;
+    }
+
+    words.forEach(w => {
+      const card = document.createElement('div');
+      card.className = 'word-card';
+
+      const body = document.createElement('div');
+      body.className = 'word-body';
+      const fr = document.createElement('div');
+      fr.className = 'word-fr';
+      fr.textContent = w.fr;
+      const en = document.createElement('div');
+      en.className = 'word-en';
+      en.textContent = w.en || '';
+      body.appendChild(fr);
+      body.appendChild(en);
+      if ((w.count || 1) > 1) {
+        const meta = document.createElement('div');
+        meta.className = 'word-meta';
+        meta.textContent = 'Missed ' + w.count + ' times';
+        body.appendChild(meta);
+      }
+
+      const speak = document.createElement('button');
+      speak.className = 'speak-btn';
+      speak.textContent = '🔊';
+      speak.setAttribute('aria-label', 'Play ' + w.fr);
+      speak.addEventListener('click', () => playFile(w.audio));
+
+      const know = document.createElement('button');
+      know.className = 'know-btn';
+      know.textContent = '✓ I know it';
+      know.addEventListener('click', () => {
+        window.ParloWrong.remove(w);
+        render();
+      });
+
+      card.appendChild(body);
+      card.appendChild(speak);
+      card.appendChild(know);
+      listEl.appendChild(card);
+    });
+  }
+
+  render();
+</script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>

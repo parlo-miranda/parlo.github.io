@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — Revision</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .page { width: 100%; max-width: 760px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; }
+
+  .exit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .exit:hover { opacity: 0.65; }
+
+  .title {
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--ochre);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-style: italic;
+    opacity: 0.75;
+    margin-top: 6px;
+  }
+
+  .empty-state {
+    margin-top: 48px;
+    text-align: center;
+    font-size: 18px;
+    font-style: italic;
+    opacity: 0.75;
+    line-height: 1.6;
+  }
+
+  section { margin-top: 46px; }
+
+  h2 { font-size: 24px; color: var(--burgundy); margin-bottom: 6px; }
+
+  .hint {
+    font-size: 15px;
+    font-style: italic;
+    opacity: 0.75;
+    margin-bottom: 18px;
+  }
+
+  .card {
+    background: var(--sage);
+    border-radius: 14px;
+    padding: 22px 22px;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 16px 22px;
+    border: none;
+    border-radius: 14px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+    transition: box-shadow 0.15s ease;
+  }
+  .btn:hover { box-shadow: 0 6px 14px rgba(37, 40, 50, 0.18); }
+  .btn-burgundy { background: var(--burgundy); color: var(--cream); }
+  .btn-sage { background: var(--sage); color: var(--ink); }
+  .btn-ochre { background: var(--ochre); color: var(--ink); }
+  .btn-ghost {
+    background: var(--cream);
+    color: var(--burgundy);
+    border: 2px solid var(--burgundy);
+  }
+  .row-gap { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ---- Listening: build the sentence ---- */
+  .play-sentence {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: none;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(37, 40, 50, 0.15);
+    display: block;
+    margin: 0 auto 10px;
+  }
+  .ask { text-align: center; font-size: 15px; opacity: 0.85; }
+
+  .answer-line {
+    min-height: 58px;
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .answer-line .placeholder { font-style: italic; opacity: 0.5; font-size: 15px; }
+
+  .token-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .token {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .token:hover { background: var(--dusty-rose); }
+  .token.used { visibility: hidden; }
+  .token.in-answer { background: var(--dusty-rose); }
+
+  .feedback {
+    min-height: 26px;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--burgundy);
+  }
+
+  /* ---- Matching ---- */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+
+  .match-item {
+    padding: 14px 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+    transition: background 0.15s ease;
+  }
+  .match-item:hover { background: var(--dusty-rose); }
+  .match-item.selected { background: var(--dusty-rose); }
+  .match-item.matched { background: var(--cream); opacity: 0.55; cursor: default; }
+
+  .match-status {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--burgundy);
+    min-height: 22px;
+  }
+
+  /* ---- Reading + MCQ ---- */
+  .reading-text {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 18px 20px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .mcq { margin-top: 16px; }
+  .mcq-q { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .mcq-opts { display: flex; flex-direction: column; gap: 8px; }
+  .mcq-opt {
+    text-align: left;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.12);
+  }
+  .mcq-opt:hover { background: var(--dusty-rose); }
+  .mcq-opt.correct { background: var(--sage); font-weight: 700; }
+  .mcq-opt.wrong { background: var(--dusty-rose); opacity: 0.7; }
+  .mcq-feedback { min-height: 22px; margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--burgundy); }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="index.html" class="exit">← Exit</a>
+    </div>
+
+    <h1 class="title">Revision</h1>
+    <p class="subtitle" id="subtitle">Review every twenty lessons</p>
+
+    <div id="lockedView" class="empty-state" style="display:none;"></div>
+
+    <div id="revisionView" style="display:none;">
+      <section id="listeningSection">
+        <h2>1 · Listening — build the sentence</h2>
+        <p class="hint">Listen, then tap the words to build what you heard.</p>
+        <div class="card">
+          <div class="progress-line" id="listenProgress" style="text-align:center;font-size:14px;font-style:italic;opacity:0.8;margin-bottom:10px;"></div>
+          <button class="play-sentence" id="playSentence" aria-label="Play sentence">🔊</button>
+          <div class="ask">Tap to hear it again</div>
+          <div class="answer-line" id="answerLine"></div>
+          <div class="token-pool" id="tokenPool"></div>
+          <div class="feedback" id="listenFeedback"></div>
+          <div class="row-gap" style="margin-top:14px;">
+            <button class="btn btn-ochre" id="checkSentence">Check</button>
+            <button class="btn btn-sage" id="nextSentence" style="display:none;">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="matchingSection">
+        <h2>2 · Match the meanings</h2>
+        <p class="hint">Tap an English word and its French meaning to pair them up.</p>
+        <div class="card" id="matchCard"></div>
+      </section>
+
+      <section id="readingSection">
+        <h2>3 · Read and answer</h2>
+        <p class="hint">Read the text, then answer the questions.</p>
+        <div class="card" id="readingCard"></div>
+      </section>
+    </div>
+  </div>
+
+<script>
+  // ---- Content (from the lessons covered by this revision) ----
+  const SENTENCES = [
+    { audio: "sent_bonjour_merci_au_revoir", words: ["Bonjour", "merci", "au", "revoir"] },
+    { audio: "sent_salut_sil_vous_plait_merci", words: ["Salut", "s'il", "vous", "plaît", "merci"] },
+    { audio: "sent_merci_bonjour_salut", words: ["Merci", "bonjour", "salut"] },
+    { audio: "sent_au_revoir_bonjour_merci", words: ["Au", "revoir", "bonjour", "merci"] },
+    { audio: "sent_bonjour_comment_allez_vous", words: ["Bonjour", "comment", "allez-vous"] },
+    { audio: "sent_bonne_journee_au_revoir", words: ["Bonne", "journée", "et", "au", "revoir"] },
+    { audio: "sent_merci_a_bientot", words: ["Merci", "à", "bientôt"] },
+    { audio: "sent_je_m_appelle_lucas_enchante", words: ["Je", "m'appelle", "Lucas", "enchanté"] },
+    { audio: "sent_salut_ca_va", words: ["Salut", "ça", "va"] },
+    { audio: "l2_tres_bien_merci", words: ["Très", "bien", "merci"] },
+    { audio: "sent_bonne_nuit_a_demain", words: ["Bonne", "nuit", "à", "demain"] },
+    { audio: "sent_bonne_soiree_merci", words: ["Bonne", "soirée", "merci"] },
+    { audio: "sent_sil_vous_plait_merci", words: ["S'il", "vous", "plaît", "merci"] },
+    { audio: "sent_excusez_moi_pardon", words: ["Excusez-moi", "pardon"] },
+    { audio: "sent_oui_merci", words: ["Oui", "merci"] },
+    { audio: "sent_non_merci", words: ["Non", "merci"] },
+    { audio: "sent_au_revoir_a_bientot", words: ["Au", "revoir", "à", "bientôt"] },
+    { audio: "l8_jhabite_a_paris", words: ["J'habite", "à", "Paris"] },
+    { audio: "sent_j_aime_la_musique", words: ["J'aime", "la", "musique"] },
+    { audio: "sent_j_aime_le_football", words: ["J'aime", "le", "football"] }
+  ];
+
+  const MATCH_SETS = [
+    [["Hello", "Bonjour"], ["Thank you", "Merci"], ["Goodbye", "Au revoir"], ["Hi", "Salut"], ["Please", "S'il vous plaît"], ["Yes", "Oui"], ["No", "Non"], ["Sorry", "Pardon"]],
+    [["Good evening", "Bonsoir"], ["Good night", "Bonne nuit"], ["Have a good day", "Bonne journée"], ["See you soon", "À bientôt"], ["See you tomorrow", "À demain"], ["Nice to meet you", "Enchanté"], ["What's your name?", "Comment tu t'appelles ?"], ["Where do you live?", "Où habites-tu ?"]]
+  ];
+
+  const READINGS = [
+    {
+      text: "Bonjour ! Merci. Au revoir.",
+      questions: [
+        { q: "What does “Bonjour” mean?", options: ["Hello", "Goodbye", "Thank you", "Please"], answer: "Hello" },
+        { q: "What does “Merci” mean?", options: ["Please", "Thank you", "Hi", "Goodbye"], answer: "Thank you" },
+        { q: "What does “Au revoir” mean?", options: ["Hi", "Hello", "Goodbye", "Please"], answer: "Goodbye" }
+      ]
+    },
+    {
+      text: "Bonsoir ! Je m'appelle Lucas. J'ai douze ans. J'aime le football.",
+      questions: [
+        { q: "What is his name?", options: ["Lucas", "Bonjour", "Douze", "Football"], answer: "Lucas" },
+        { q: "How old is he?", options: ["Ten", "Twelve", "Fifteen", "Twenty"], answer: "Twelve" },
+        { q: "What does he like?", options: ["Music", "Reading", "Football", "Cinema"], answer: "Football" }
+      ]
+    },
+    {
+      text: "Bonjour ! Je m'appelle Emma. J'habite à Paris. J'aime la musique et la lecture.",
+      questions: [
+        { q: "What is her name?", options: ["Emma", "Paris", "Lucas", "Marie"], answer: "Emma" },
+        { q: "Where does she live?", options: ["London", "Shanghai", "Paris", "Nice"], answer: "Paris" },
+        { q: "What does she like?", options: ["Football", "Music and reading", "Cooking", "Cinema"], answer: "Music and reading" }
+      ]
+    }
+  ];
+
+  // ---- Unlock check: one revision per 20 completed lessons ----
+  const COMPLETED_KEY = "parlo.completedLessons";
+  function completedCount() {
+    try {
+      const list = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "[]");
+      return Array.isArray(list) ? list.length : 0;
+    } catch (e) { return 0; }
+  }
+
+  // ================= Listening =================
+  let listenIndex = 0;
+  let sentenceAnswer = [];
+  let sentencePool = [];
+  let listenLocked = false;
+
+  function playAudioFile(name) {
+    const a = new Audio("audio/" + name + ".mp3");
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function initListening() {
+    document.getElementById("playSentence").addEventListener("click", () => {
+      const s = SENTENCES[listenIndex];
+      if (s) playAudioFile(s.audio);
+    });
+    document.getElementById("checkSentence").addEventListener("click", checkSentence);
+    document.getElementById("nextSentence").addEventListener("click", () => {
+      listenIndex++;
+      loadSentence();
+    });
+    loadSentence();
+  }
+
+  function loadSentence() {
+    if (listenIndex >= SENTENCES.length) {
+      document.getElementById("listenProgress").textContent = "All done !";
+      document.getElementById("playSentence").disabled = true;
+      document.getElementById("tokenPool").innerHTML = "";
+      document.getElementById("answerLine").innerHTML = "";
+      document.getElementById("checkSentence").style.display = "none";
+      document.getElementById("nextSentence").style.display = "none";
+      return;
+    }
+    listenLocked = false;
+    sentenceAnswer = [];
+    const s = SENTENCES[listenIndex];
+    sentencePool = shuffle(s.words.map((w, i) => ({ word: w, id: i })));
+    document.getElementById("listenProgress").textContent =
+      "Sentence " + (listenIndex + 1) + " of " + SENTENCES.length;
+    document.getElementById("listenFeedback").textContent = "";
+    document.getElementById("checkSentence").style.display = "";
+    document.getElementById("nextSentence").style.display = "none";
+    renderTokens();
+    setTimeout(() => playAudioFile(s.audio), 300);
+  }
+
+  function renderTokens() {
+    const pool = document.getElementById("tokenPool");
+    pool.innerHTML = "";
+    sentencePool.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "token" + (t.used ? " used" : "");
+      b.textContent = t.word;
+      b.addEventListener("click", () => {
+        if (listenLocked || t.used) return;
+        t.used = true;
+        sentenceAnswer.push(t);
+        renderTokens();
+      });
+      pool.appendChild(b);
+    });
+
+    const line = document.getElementById("answerLine");
+    line.innerHTML = "";
+    if (!sentenceAnswer.length) {
+      const p = document.createElement("span");
+      p.className = "placeholder";
+      p.textContent = "Tap the words below…";
+      line.appendChild(p);
+    }
+    sentenceAnswer.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "token in-answer";
+      b.textContent = t.word;
+      b.addEventListener("click", () => {
+        if (listenLocked) return;
+        t.used = false;
+        sentenceAnswer = sentenceAnswer.filter(x => x !== t);
+        renderTokens();
+      });
+      line.appendChild(b);
+    });
+  }
+
+  function checkSentence() {
+    if (listenLocked) return;
+    const s = SENTENCES[listenIndex];
+    const given = sentenceAnswer.map(t => t.word).join(" ").toLowerCase();
+    const target = s.words.join(" ").toLowerCase();
+    if (given === target) {
+      listenLocked = true;
+      document.getElementById("listenFeedback").textContent = "Correct !";
+      document.getElementById("checkSentence").style.display = "none";
+      document.getElementById("nextSentence").style.display = "";
+    } else {
+      document.getElementById("listenFeedback").textContent = "Not quite — try again";
+    }
+  }
+
+  // ================= Matching =================
+  function initMatching() {
+    MATCH_SETS.forEach((set, i) => {
+      document.getElementById("matchCard").appendChild(buildMatchExercise(set, i + 1));
+    });
+  }
+
+  function buildMatchExercise(pairs, number) {
+    const wrap = document.createElement("div");
+    wrap.style.marginTop = number > 1 ? "22px" : "0";
+
+    const heading = document.createElement("div");
+    heading.style.cssText = "font-weight:700;margin-bottom:10px;";
+    heading.textContent = "Exercise " + number;
+    wrap.appendChild(heading);
+
+    const grid = document.createElement("div");
+    grid.className = "match-grid";
+
+    const leftCol = document.createElement("div");
+    leftCol.className = "match-col";
+    const rightCol = document.createElement("div");
+    rightCol.className = "match-col";
+
+    const english = shuffle(pairs.map((p, idx) => ({ text: p[0], id: idx })));
+    const french = shuffle(pairs.map((p, idx) => ({ text: p[1], id: idx })));
+
+    let selectedLeft = null;
+    let matched = 0;
+    const status = document.createElement("div");
+    status.className = "match-status";
+
+    function clearSelection() {
+      if (selectedLeft) selectedLeft.el.classList.remove("selected");
+      selectedLeft = null;
+    }
+
+    function checkPair(rightObj, rightEl) {
+      if (!selectedLeft) return;
+      if (selectedLeft.obj.id === rightObj.id) {
+        selectedLeft.el.classList.remove("selected");
+        selectedLeft.el.classList.add("matched");
+        selectedLeft.el.disabled = true;
+        rightEl.classList.add("matched");
+        rightEl.disabled = true;
+        matched++;
+        status.textContent = matched === pairs.length ? "All matched !" : "Good match !";
+        selectedLeft = null;
+      } else {
+        status.textContent = "Not a match — try again";
+        rightEl.classList.add("wrong");
+        setTimeout(() => rightEl.classList.remove("wrong"), 400);
+        clearSelection();
+      }
+    }
+
+    english.forEach(obj => {
+      const b = document.createElement("button");
+      b.className = "match-item";
+      b.textContent = obj.text;
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        if (selectedLeft) selectedLeft.el.classList.remove("selected");
+        if (selectedLeft && selectedLeft.el === b) { clearSelection(); return; }
+        selectedLeft = { obj, el: b };
+        b.classList.add("selected");
+      });
+      leftCol.appendChild(b);
+    });
+
+    french.forEach(obj => {
+      const b = document.createElement("button");
+      b.className = "match-item";
+      b.textContent = obj.text;
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        checkPair(obj, b);
+      });
+      rightCol.appendChild(b);
+    });
+
+    grid.appendChild(leftCol);
+    grid.appendChild(rightCol);
+    wrap.appendChild(grid);
+    wrap.appendChild(status);
+    return wrap;
+  }
+
+  // ================= Reading + MCQ =================
+  function initReading() {
+    const card = document.getElementById("readingCard");
+    READINGS.forEach((reading, ri) => {
+    const text = document.createElement("div");
+    text.className = "reading-text";
+    if (ri > 0) text.style.marginTop = "24px";
+    text.textContent = reading.text;
+    card.appendChild(text);
+
+    reading.questions.forEach((q, qi) => {
+      const block = document.createElement("div");
+      block.className = "mcq";
+
+      const qEl = document.createElement("div");
+      qEl.className = "mcq-q";
+      qEl.textContent = (qi + 1) + ". " + q.q;
+      block.appendChild(qEl);
+
+      const opts = document.createElement("div");
+      opts.className = "mcq-opts";
+      const fb = document.createElement("div");
+      fb.className = "mcq-feedback";
+
+      q.options.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "mcq-opt";
+        b.textContent = opt;
+        b.addEventListener("click", () => {
+          if (b.disabled) return;
+          if (opt === q.answer) {
+            b.classList.add("correct");
+            fb.textContent = "Correct !";
+            opts.querySelectorAll(".mcq-opt").forEach(x => x.disabled = true);
+          } else {
+            b.classList.add("wrong");
+            fb.textContent = "Try again";
+          }
+        });
+        opts.appendChild(b);
+      });
+
+      block.appendChild(opts);
+      block.appendChild(fb);
+      card.appendChild(block);
+    });
+    });
+  }
+  const params = new URLSearchParams(location.search);
+  const preview = params.get("preview") === "1";
+  const count = completedCount();
+
+  if (count < 20 && !preview) {
+    const locked = document.getElementById("lockedView");
+    locked.style.display = "block";
+    locked.innerHTML = "Complete <strong>20 lessons</strong> to unlock revision.<br>" +
+      "You've completed " + count + " of 20 so far.";
+  } else {
+    document.getElementById("revisionView").style.display = "block";
+    if (preview) document.getElementById("subtitle").textContent = "Preview (locked until 20 lessons are completed)";
+    initListening();
+    initMatching();
+    initReading();
+  }
+
+</script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>

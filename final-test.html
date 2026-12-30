@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — Final Test (A1)</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --burgundy: #8E3D56;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .page { width: 100%; max-width: 760px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; }
+  .exit {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .exit:hover { opacity: 0.65; }
+
+  .title {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--burgundy);
+    text-align: center;
+    margin-top: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-style: italic;
+    opacity: 0.75;
+    margin-top: 6px;
+    font-size: 17px;
+  }
+
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 26px;
+    flex-wrap: wrap;
+  }
+  .step {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(37, 40, 50, 0.07);
+    opacity: 0.55;
+  }
+  .step.active { background: var(--burgundy); color: var(--cream); opacity: 1; }
+  .step.done { background: var(--sage); opacity: 1; }
+
+  .section { display: none; margin-top: 28px; }
+  .section.active { display: block; animation: rise 0.35s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-head {
+    background: linear-gradient(135deg, #9C4763, var(--burgundy) 60%, #76304A);
+    color: var(--cream);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 3px 0 rgba(37, 40, 50, 0.16);
+  }
+  .section-head .fr {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    font-weight: 700;
+  }
+  .section-head h2 { font-size: 26px; margin-top: 2px; }
+  .section-head .meta { margin-top: 6px; font-size: 14px; font-style: italic; opacity: 0.85; }
+
+  .card {
+    margin-top: 18px;
+    background: #FFFFFF;
+    border: 1px solid rgba(37, 40, 50, 0.07);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 12px 26px -18px rgba(37, 40, 50, 0.35), 0 2px 0 rgba(37, 40, 50, 0.05);
+  }
+  .card.sage { background: var(--sage); border: none; }
+
+  .passage {
+    background: var(--cream);
+    border-left: 4px solid var(--dusty-rose);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 17px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .passage .doc-title { font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.65; display: block; margin-bottom: 4px; }
+
+  .q { margin-top: 18px; }
+  .q:first-child { margin-top: 0; }
+  .q-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+  .q-num { color: var(--burgundy); }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    text-align: left;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.14);
+    transition: background 0.15s ease;
+  }
+  .opt:hover:not(:disabled) { background: #F0E4BC; }
+  .opt.correct { background: var(--sage); outline: 3px solid var(--burgundy); font-weight: 700; }
+  .opt.wrong { background: var(--dusty-rose); opacity: 0.8; }
+  .opt:disabled { cursor: default; }
+  .q-answer { margin-top: 8px; font-size: 14px; font-style: italic; color: var(--burgundy); font-weight: 700; min-height: 18px; }
+
+  .play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 999px;
+    background: var(--dusty-rose);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+    margin-bottom: 12px;
+  }
+  .play-btn:hover { box-shadow: 0 5px 12px rgba(37, 40, 50, 0.18); }
+  .play-note { font-size: 13px; font-style: italic; opacity: 0.65; margin-left: 8px; }
+
+  .field { margin-top: 14px; }
+  .field label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(37, 40, 50, 0.18);
+    border-radius: 10px;
+    background: var(--cream);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 16px;
+    color: var(--ink);
+    resize: vertical;
+  }
+  .field input:focus, .field textarea:focus { outline: 2px solid var(--burgundy); outline-offset: 1px; }
+
+  .prompt-list { margin: 12px 0 0 0; padding-left: 22px; font-size: 17px; line-height: 1.7; }
+  .task { margin-top: 18px; }
+  .task:first-child { margin-top: 0; }
+  .task h3 { font-size: 18px; color: var(--burgundy); }
+  .task p { margin-top: 6px; font-size: 16px; line-height: 1.55; }
+  .task .points { font-size: 13px; font-weight: 700; opacity: 0.6; letter-spacing: 1px; text-transform: uppercase; }
+
+  .model {
+    margin-top: 12px;
+    background: #FFF8E1;
+    border: 1px dashed var(--ochre);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 15px;
+    line-height: 1.55;
+    display: none;
+  }
+  .model.show { display: block; }
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--burgundy);
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    margin-top: 8px;
+  }
+
+  .rubric { margin-top: 18px; }
+  .rubric .r-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.35);
+    margin-top: 7px;
+    font-size: 15px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .check input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--burgundy); flex-shrink: 0; }
+  .score-live { margin-top: 12px; font-size: 14px; font-style: italic; font-weight: 700; }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 18px;
+    padding: 18px 26px;
+    border: none;
+    border-radius: 14px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 19px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .btn-burgundy { background: var(--burgundy); color: var(--cream); }
+  .btn-sage { background: var(--sage); color: var(--ink); }
+  .btn-note { text-align: center; font-size: 13px; font-style: italic; opacity: 0.65; margin-top: 10px; }
+
+  /* Result */
+  .result { display: none; text-align: center; margin-top: 30px; }
+  .result.active { display: block; }
+  .result h2 { font-size: 34px; color: var(--burgundy); }
+  .result .percent { margin-top: 14px; font-size: 72px; font-weight: 700; color: var(--burgundy); line-height: 1; }
+  .result .percent small { font-size: 22px; opacity: 0.7; }
+  .result .verdict { margin-top: 10px; font-size: 18px; }
+  .breakdown {
+    margin: 24px auto 0;
+    max-width: 460px;
+    text-align: left;
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 10px 24px -18px rgba(37, 40, 50, 0.35);
+  }
+  .breakdown .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(37, 40, 50, 0.08);
+    font-size: 16px;
+  }
+  .breakdown .row:last-child { border-bottom: none; font-weight: 700; }
+  .breakdown .row.elim { color: var(--burgundy); }
+  .result-note { margin-top: 14px; font-size: 14px; font-style: italic; opacity: 0.75; }
+  .cert {
+    margin: 22px auto 0;
+    max-width: 460px;
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: var(--sage);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .cert strong { color: var(--burgundy); }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <a href="index.html" class="exit">← Home</a>
+    </div>
+
+    <h1 class="title">Final Test — A1</h1>
+    <p class="subtitle">Based on the A1 exam of the French Ministry of Education (DELF A1 style)</p>
+
+    <div class="steps" aria-hidden="true">
+      <span class="step active" id="step-1">1 · Oral</span>
+      <span class="step" id="step-2">2 · Écrit</span>
+      <span class="step" id="step-3">3 · Writing</span>
+      <span class="step" id="step-4">4 · Speaking</span>
+    </div>
+
+    <!-- ================= SECTION 1: LISTENING ================= -->
+    <section class="section active" id="section-1">
+      <div class="section-head">
+        <div class="fr">Épreuve 1</div>
+        <h2>Compréhension de l'oral</h2>
+        <div class="meta">Listening · 5 questions · 5 points each · 25 points</div>
+      </div>
+      <div class="card" id="listeningCard"></div>
+      <button class="btn btn-burgundy" id="toSection2">Continue → Reading</button>
+      <p class="btn-note">Answer every question to continue.</p>
+    </section>
+
+    <!-- ================= SECTION 2: READING ================= -->
+    <section class="section" id="section-2">
+      <div class="section-head">
+        <div class="fr">Épreuve 2</div>
+        <h2>Compréhension des écrits</h2>
+        <div class="meta">Reading · 5 questions · 5 points each · 25 points</div>
+      </div>
+      <div class="card" id="readingCard"></div>
+      <button class="btn btn-burgundy" id="toSection3">Continue → Writing</button>
+      <p class="btn-note">Answer every question to continue.</p>
+    </section>
+
+    <!-- ================= SECTION 3: WRITING ================= -->
+    <section class="section" id="section-3">
+      <div class="section-head">
+        <div class="fr">Épreuve 3</div>
+        <h2>Production écrite</h2>
+        <div class="meta">Writing · 2 tasks · 25 points · self-assessed with the checklist</div>
+      </div>
+      <div class="card">
+        <div class="task">
+          <span class="points">Task 1 · 10 points</span>
+          <h3>Complete your class form</h3>
+          <p>Fill in the form in French (use the words from Lessons 1–10).</p>
+          <div class="field">
+            <label for="w-name">Prénom (first name)</label>
+            <input id="w-name" type="text" autocomplete="off" placeholder="e.g. Lucas">
+          </div>
+          <div class="field">
+            <label for="w-age">Âge (age)</label>
+            <input id="w-age" type="text" autocomplete="off" placeholder="e.g. J'ai douze ans">
+          </div>
+          <div class="field">
+            <label for="w-city">Ville (city)</label>
+            <input id="w-city" type="text" autocomplete="off" placeholder="e.g. J'habite à Paris">
+          </div>
+          <div class="field">
+            <label for="w-like">J'aime… (one thing you like)</label>
+            <input id="w-like" type="text" autocomplete="off" placeholder="e.g. J'aime la musique">
+          </div>
+        </div>
+
+        <div class="task" style="border-top:1px solid rgba(37,40,50,0.1); padding-top:18px;">
+          <span class="points">Task 2 · 15 points</span>
+          <h3>Write a short message to a French penfriend</h3>
+          <p>Say hello, give your name, your age, where you live, one thing you like
+             and one thing you don't like. Write about 30 words.</p>
+          <div class="field">
+            <textarea id="w-message" rows="5" placeholder="Bonjour ! Je m'appelle…"></textarea>
+          </div>
+          <button class="link-btn" id="showWritingModel">Show model answer</button>
+          <div class="model" id="writingModel">
+            <strong>Modèle :</strong><br>
+            Bonjour ! Je m'appelle Lucas. J'ai douze ans. J'habite à Paris.
+            J'aime le football et la musique. Je n'aime pas la lecture.
+            Au revoir !
+          </div>
+        </div>
+      </div>
+
+      <div class="card sage">
+        <div class="rubric">
+          <div class="r-title">Self-check · tick each one you did (5 points each)</div>
+          <label class="check"><input type="checkbox" data-write> I completed both tasks: name, age, city, like.</label>
+          <label class="check"><input type="checkbox" data-write> I used the unit words: Bonjour, J'ai … ans, J'habite à…, J'aime…, Je n'aime pas…</label>
+          <label class="check"><input type="checkbox" data-write> My verbs are right: j'ai, j'habite, j'aime.</label>
+          <label class="check"><input type="checkbox" data-write> My message starts with a greeting and ends with a goodbye.</label>
+          <label class="check"><input type="checkbox" data-write> Spelling and accents are mostly correct; about 30 words.</label>
+          <div class="score-live" id="writingScore">Writing score: 0 / 25</div>
+        </div>
+      </div>
+
+      <button class="btn btn-burgundy" id="toSection4">Continue → Speaking</button>
+    </section>
+
+    <!-- ================= SECTION 4: SPEAKING ================= -->
+    <section class="section" id="section-4">
+      <div class="section-head">
+        <div class="fr">Épreuve 4</div>
+        <h2>Production orale</h2>
+        <div class="meta">Speaking · 3 parts · 25 points · say it out loud, then self-check</div>
+      </div>
+
+      <div class="card">
+        <div class="task">
+          <span class="points">Part 1 · Entretien dirigé</span>
+          <h3>Answer the 5 questions</h3>
+          <p>Read each question aloud and answer in French, in a full sentence.</p>
+          <ul class="prompt-list">
+            <li>Comment tu t'appelles ?</li>
+            <li>Quel âge as-tu ?</li>
+            <li>Où habites-tu ?</li>
+            <li>Tu aimes la musique ?</li>
+            <li>Comment ça va ?</li>
+          </ul>
+          <button class="link-btn" data-model="model1">Show model answers</button>
+          <div class="model" id="model1">
+            Je m'appelle Lucas. · J'ai douze ans. · J'habite à Paris. ·
+            Oui, j'aime la musique. · Très bien, merci !
+          </div>
+        </div>
+
+        <div class="task" style="border-top:1px solid rgba(37,40,50,0.1); padding-top:18px;">
+          <span class="points">Part 2 · Échange d'informations</span>
+          <h3>Ask 3 questions</h3>
+          <p>You meet a new classmate. Ask their name, their age and where they live.</p>
+          <ul class="prompt-list">
+            <li>Comment tu t'appelles ?</li>
+            <li>Quel âge as-tu ?</li>
+            <li>Où habites-tu ?</li>
+          </ul>
+        </div>
+
+        <div class="task" style="border-top:1px solid rgba(37,40,50,0.1); padding-top:18px;">
+          <span class="points">Part 3 · Jeu de rôle</span>
+          <h3>Meet a new classmate</h3>
+          <p>Greet them, introduce yourself, ask one question about them,
+             say what you like, then say goodbye.</p>
+          <button class="link-btn" data-model="model2">Show model dialogue</button>
+          <div class="model" id="model2">
+            — Bonjour ! Je m'appelle Lucas. Et toi ?<br>
+            — Moi, c'est Emma. Enchantée !<br>
+            — Enchanté ! Quel âge as-tu ?<br>
+            — J'ai douze ans. Et toi ?<br>
+            — J'ai treize ans. J'habite à Paris. Et toi ?<br>
+            — J'habite à Lyon. J'aime la musique !<br>
+            — Moi aussi ! Au revoir, à demain !
+          </div>
+        </div>
+      </div>
+
+      <div class="card sage">
+        <div class="rubric">
+          <div class="r-title">Self-check · tick each one you did (5 points each)</div>
+          <label class="check"><input type="checkbox" data-speak> I pronounced the words clearly enough to be understood.</label>
+          <label class="check"><input type="checkbox" data-speak> I answered with full sentences (Je m'appelle…, J'ai…, J'habite…).</label>
+          <label class="check"><input type="checkbox" data-speak> I used the unit vocabulary: greetings, age, home, hobbies.</label>
+          <label class="check"><input type="checkbox" data-speak> My grammar was right: j'ai, j'habite à, j'aime.</label>
+          <label class="check"><input type="checkbox" data-speak> I asked questions and responded to my partner.</label>
+          <div class="score-live" id="speakingScore">Speaking score: 0 / 25</div>
+        </div>
+      </div>
+
+      <button class="btn btn-burgundy" id="finishBtn">Finish the exam</button>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <div class="result" id="result">
+      <h2 id="resultTitle"></h2>
+      <div class="percent" id="resultPercent"></div>
+      <p class="verdict" id="resultVerdict"></p>
+      <div class="breakdown" id="breakdown"></div>
+      <div class="cert" id="cert" style="display:none;"></div>
+      <p class="result-note">A1 pass mark: 50/100, with at least 5/25 in every skill.</p>
+      <button class="btn btn-sage" id="retryBtn" style="display:none;">Try the test again</button>
+      <a class="btn btn-burgundy" href="index.html" style="text-decoration:none;">Back to home</a>
+    </div>
+  </div>
+
+<script>
+  /* ---------------- Listening data ---------------- */
+  const LISTENING = [
+    {
+      audio: "sent_bonjour_comment_allez_vous",
+      q: "Listen. What is the person asking?",
+      options: ["How are you?", "What is your name?", "Where do you live?", "How old are you?"],
+      answer: "How are you?"
+    },
+    {
+      audio: "sent_je_m_appelle_lucas_enchante",
+      q: "Listen. What is the person doing?",
+      options: ["Introducing themselves", "Saying goodbye", "Asking the time", "Ordering food"],
+      answer: "Introducing themselves"
+    },
+    {
+      audio: "sent_j_aime_le_football",
+      q: "Listen. What does the person like?",
+      options: ["Football", "Music", "Reading", "Cinema"],
+      answer: "Football"
+    },
+    {
+      audio: "sent_bonne_journee_au_revoir",
+      q: "Listen. What is the person saying?",
+      options: ["Goodbye — have a good day", "Good night", "Welcome", "Thank you very much"],
+      answer: "Goodbye — have a good day"
+    },
+    {
+      audio: "l7_jai_douze_ans",
+      q: "Listen. How old is the speaker?",
+      options: ["12", "10", "15", "2"],
+      answer: "12"
+    }
+  ];
+
+  /* ---------------- Reading data ---------------- */
+  const READING = [
+    {
+      doc: "Message de Léa",
+      passage: "Bonjour ! Je m'appelle Léa. J'ai treize ans. J'habite à Lyon. J'aime la musique et le cinéma. Je n'aime pas le football. Au revoir !",
+      q: "How old is Léa?",
+      options: ["13", "30", "12", "15"],
+      answer: "13"
+    },
+    {
+      doc: "Message de Léa",
+      passage: "Bonjour ! Je m'appelle Léa. J'ai treize ans. J'habite à Lyon. J'aime la musique et le cinéma. Je n'aime pas le football. Au revoir !",
+      q: "Where does Léa live?",
+      options: ["Lyon", "Paris", "Londres", "Shanghai"],
+      answer: "Lyon"
+    },
+    {
+      doc: "Fiche d'inscription",
+      passage: "Nom : MARTIN · Prénom : Lucas · Âge : 12 ans · Ville : Paris · Loisirs : football, lecture",
+      q: "What is Lucas's surname?",
+      options: ["Martin", "Lucas", "Paris", "Football"],
+      answer: "Martin"
+    },
+    {
+      doc: "Fiche d'inscription",
+      passage: "Nom : MARTIN · Prénom : Lucas · Âge : 12 ans · Ville : Paris · Loisirs : football, lecture",
+      q: "What does Lucas like?",
+      options: ["Football and reading", "Music and cinema", "Dancing and drawing", "Football and music"],
+      answer: "Football and reading"
+    },
+    {
+      doc: "Dialogue",
+      passage: "— Salut ! Ça va ?<br>— Très bien, merci. Et toi ?<br>— Ça va. À demain !<br>— Au revoir !",
+      q: "What does “À demain !” mean?",
+      options: ["See you tomorrow!", "See you soon!", "Good evening!", "Good luck!"],
+      answer: "See you tomorrow!"
+    }
+  ];
+
+  /* ---------------- Helpers ---------------- */
+  const audio = new Audio();
+  audio.preload = "none";
+  function playAudio(file) {
+    audio.pause();
+    audio.currentTime = 0;
+    audio.src = "audio/" + file + ".mp3";
+    audio.play().catch(() => {});
+  }
+
+  let listeningScore = 0, readingScore = 0;
+  let listeningDone = 0, readingDone = 0;
+
+  /* ---------------- Render listening ---------------- */
+  const listeningCard = document.getElementById("listeningCard");
+  LISTENING.forEach((item, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "q";
+
+    const title = document.createElement("div");
+    title.className = "q-title";
+    title.innerHTML = '<span class="q-num">Q' + (i + 1) + '.</span> ' + item.q;
+    wrap.appendChild(title);
+
+    const play = document.createElement("button");
+    play.className = "play-btn";
+    play.innerHTML = "🔊 Play audio";
+    play.addEventListener("click", () => playAudio(item.audio));
+    wrap.appendChild(play);
+
+    const options = document.createElement("div");
+    options.className = "options";
+    item.options.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = opt;
+      b.addEventListener("click", () => {
+        if (options.dataset.locked) return;
+        options.dataset.locked = "1";
+        options.querySelectorAll(".opt").forEach(x => { x.disabled = true; });
+        const fb = wrap.querySelector(".q-answer");
+        if (opt === item.answer) {
+          listeningScore += 5;
+          b.classList.add("correct");
+          fb.textContent = "Correct ! +5 points";
+        } else {
+          b.classList.add("wrong");
+          options.querySelectorAll(".opt").forEach(x => {
+            if (x.textContent === item.answer) x.classList.add("correct");
+          });
+          fb.textContent = "The answer is “" + item.answer + "”";
+        }
+        listeningDone++;
+        document.getElementById("toSection2").disabled = listeningDone < LISTENING.length;
+        document.getElementById("toSection2").style.opacity = listeningDone < LISTENING.length ? "0.5" : "1";
+      });
+      options.appendChild(b);
+    });
+    wrap.appendChild(options);
+
+    const fb = document.createElement("div");
+    fb.className = "q-answer";
+    wrap.appendChild(fb);
+
+    if (i > 0) wrap.style.borderTop = "1px solid rgba(37,40,50,0.1)";
+    if (i > 0) wrap.style.paddingTop = "18px";
+    listeningCard.appendChild(wrap);
+  });
+  document.getElementById("toSection2").style.opacity = "0.5";
+
+  /* ---------------- Render reading ---------------- */
+  const readingCard = document.getElementById("readingCard");
+  READING.forEach((item, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "q";
+
+    const doc = document.createElement("div");
+    doc.className = "passage";
+    doc.innerHTML = '<span class="doc-title">' + item.doc + '</span>' + item.passage;
+    wrap.appendChild(doc);
+
+    const title = document.createElement("div");
+    title.className = "q-title";
+    title.innerHTML = '<span class="q-num">Q' + (i + 1) + '.</span> ' + item.q;
+    wrap.appendChild(title);
+
+    const options = document.createElement("div");
+    options.className = "options";
+    item.options.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = opt;
+      b.addEventListener("click", () => {
+        if (options.dataset.locked) return;
+        options.dataset.locked = "1";
+        options.querySelectorAll(".opt").forEach(x => { x.disabled = true; });
+        const fb = wrap.querySelector(".q-answer");
+        if (opt === item.answer) {
+          readingScore += 5;
+          b.classList.add("correct");
+          fb.textContent = "Correct ! +5 points";
+        } else {
+          b.classList.add("wrong");
+          options.querySelectorAll(".opt").forEach(x => {
+            if (x.textContent === item.answer) x.classList.add("correct");
+          });
+          fb.textContent = "The answer is “" + item.answer + "”";
+        }
+        readingDone++;
+        document.getElementById("toSection3").disabled = readingDone < READING.length;
+        document.getElementById("toSection3").style.opacity = readingDone < READING.length ? "0.5" : "1";
+      });
+      options.appendChild(b);
+    });
+    wrap.appendChild(options);
+
+    const fb = document.createElement("div");
+    fb.className = "q-answer";
+    wrap.appendChild(fb);
+
+    if (i > 0) wrap.style.borderTop = "1px solid rgba(37,40,50,0.1)";
+    if (i > 0) wrap.style.paddingTop = "18px";
+    readingCard.appendChild(wrap);
+  });
+  document.getElementById("toSection3").style.opacity = "0.5";
+
+  /* ---------------- Section navigation ---------------- */
+  function showSection(n) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById("section-" + n).classList.add("active");
+    for (let i = 1; i <= 4; i++) {
+      const step = document.getElementById("step-" + i);
+      step.classList.toggle("active", i === n);
+      step.classList.toggle("done", i < n);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  document.getElementById("toSection2").addEventListener("click", () => showSection(2));
+  document.getElementById("toSection3").addEventListener("click", () => showSection(3));
+  document.getElementById("toSection4").addEventListener("click", () => showSection(4));
+
+  /* ---------------- Model answers ---------------- */
+  document.getElementById("showWritingModel").addEventListener("click", () => {
+    document.getElementById("writingModel").classList.toggle("show");
+  });
+  document.querySelectorAll(".link-btn[data-model]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.model).classList.toggle("show");
+    });
+  });
+
+  /* ---------------- Self-check scoring ---------------- */
+  function countChecked(attr) {
+    return document.querySelectorAll('input[' + attr + ']:checked').length;
+  }
+  function updateWritingScore() {
+    document.getElementById("writingScore").textContent =
+      "Writing score: " + (countChecked("data-write") * 5) + " / 25";
+  }
+  function updateSpeakingScore() {
+    document.getElementById("speakingScore").textContent =
+      "Speaking score: " + (countChecked("data-speak") * 5) + " / 25";
+  }
+  document.querySelectorAll("input[data-write]").forEach(c => c.addEventListener("change", updateWritingScore));
+  document.querySelectorAll("input[data-speak]").forEach(c => c.addEventListener("change", updateSpeakingScore));
+
+  /* ---------------- Finish ---------------- */
+  document.getElementById("finishBtn").addEventListener("click", () => {
+    const writingScore = countChecked("data-write") * 5;
+    const speakingScore = countChecked("data-speak") * 5;
+    const total = listeningScore + readingScore + writingScore + speakingScore;
+
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    const result = document.getElementById("result");
+    result.classList.add("active");
+    document.getElementById("step-4").classList.remove("active");
+    document.getElementById("step-4").classList.add("done");
+
+    const sections = [
+      { name: "Compréhension de l'oral", score: listeningScore, max: 25 },
+      { name: "Compréhension des écrits", score: readingScore, max: 25 },
+      { name: "Production écrite", score: writingScore, max: 25 },
+      { name: "Production orale", score: speakingScore, max: 25 }
+    ];
+    const eliminated = sections.some(s => s.score < 5);
+    const passed = total >= 50 && !eliminated;
+
+    document.getElementById("resultPercent").innerHTML = total + '<small> / 100</small>';
+
+    const bd = document.getElementById("breakdown");
+    bd.innerHTML = "";
+    sections.forEach(s => {
+      const row = document.createElement("div");
+      row.className = "row" + (s.score < 5 ? " elim" : "");
+      row.innerHTML = "<span>" + s.name + "</span><span>" + s.score + " / " + s.max + "</span>";
+      bd.appendChild(row);
+    });
+    const totalRow = document.createElement("div");
+    totalRow.className = "row";
+    totalRow.innerHTML = "<span>Total</span><span>" + total + " / 100</span>";
+    bd.appendChild(totalRow);
+
+    if (passed) {
+      document.getElementById("resultTitle").textContent = "A1 passed — Bravo ! 🎉";
+      document.getElementById("resultVerdict").textContent =
+        "You reached " + total + "/100. You are ready for level A2.";
+      document.getElementById("retryBtn").style.display = "none";
+      document.getElementById("cert").style.display = "";
+      document.getElementById("cert").innerHTML =
+        "<strong>Certificat Parlo — Niveau A1</strong><br>" +
+        "This certifies that you passed the Parlo A1 Final Test with " + total + "/100.<br>" +
+        "Skills: listening, reading, writing, speaking — based on Units 1–10.";
+      localStorage.setItem("parlo.a1Passed", "1");
+      localStorage.setItem("parlo.a2Unlocked", "1");
+    } else {
+      document.getElementById("resultTitle").textContent = "Not passed yet";
+      document.getElementById("resultVerdict").textContent = eliminated
+        ? "You need at least 5/25 in every skill."
+        : "You got " + total + "/100. You need 50/100 to pass the A1 Final Test.";
+      document.getElementById("retryBtn").style.display = "";
+      document.getElementById("cert").style.display = "none";
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.getElementById("retryBtn").addEventListener("click", () => {
+    localStorage.removeItem("parlo.a1Passed");
+    location.reload();
+  });
+</script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>

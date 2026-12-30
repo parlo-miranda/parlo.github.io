@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parlo — Learn French</title>
+<style>
+  :root {
+    --cream: #FAF5E0;
+    --cream-deep: #F3EBCF;
+    --burgundy: #8E3D56;
+    --burgundy-deep: #76304A;
+    --ink: #252832;
+    --dusty-rose: #DE94A6;
+    --sage: #A8B5A0;
+    --ochre: #C9A24B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Georgia", "Times New Roman", serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 24px 64px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Soft decorative background blobs (palette-safe) */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 420px; height: 420px;
+    background: rgba(222, 148, 166, 0.28);
+    top: -160px; left: -140px;
+  }
+  body::after {
+    width: 460px; height: 460px;
+    background: rgba(168, 181, 160, 0.32);
+    bottom: -200px; right: -160px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { text-align: left; }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink);
+    opacity: 0.55;
+    font-weight: 700;
+  }
+  .wordmark {
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--burgundy);
+    letter-spacing: 1px;
+    line-height: 1.05;
+    margin-top: 4px;
+  }
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(37,40,50,0.22), rgba(37,40,50,0.04));
+    margin-top: 18px;
+  }
+
+  .home { width: 100%; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    margin-top: 40px;
+    padding: 44px 36px 40px;
+    background: linear-gradient(160deg, #FFFFFF 0%, #FFFDF5 60%, #FDF6DE 100%);
+    border: 1px solid rgba(37, 40, 50, 0.07);
+    border-radius: 26px;
+    box-shadow: 0 18px 40px -18px rgba(37, 40, 50, 0.22), 0 2px 0 rgba(37, 40, 50, 0.05);
+    overflow: hidden;
+    text-align: center;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(222,148,166,0.35), rgba(222,148,166,0));
+    top: -90px; right: -70px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,162,75,0.28), rgba(201,162,75,0));
+    bottom: -80px; left: -60px;
+  }
+  .hero > * { position: relative; z-index: 1; }
+
+  .sun {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: var(--ochre);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 0 10px rgba(201, 162, 75, 0.18), 0 0 0 20px rgba(201, 162, 75, 0.08);
+  }
+
+  .bonjour {
+    font-size: 62px;
+    font-weight: 700;
+    color: var(--burgundy);
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+  }
+  .ready {
+    margin-top: 12px;
+    font-size: 19px;
+    font-style: italic;
+    color: var(--ink);
+    opacity: 0.78;
+  }
+  .hero-tags {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: rgba(37, 40, 50, 0.06);
+    color: var(--ink);
+  }
+  .tag .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--burgundy);
+    display: inline-block;
+  }
+  .tag.sage .dot { background: var(--sage); }
+  .tag.ochre .dot { background: var(--ochre); }
+
+  /* Buttons */
+  .buttons {
+    margin-top: 26px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .btn-wide { grid-column: 1 / -1; }
+
+  .btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 22px 26px;
+    min-height: 96px;
+    border: none;
+    border-radius: 18px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: left;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    box-shadow: 0 3px 0 rgba(37, 40, 50, 0.16), 0 14px 26px -16px rgba(37, 40, 50, 0.4);
+    overflow: hidden;
+  }
+  .btn::after {
+    content: "→";
+    font-size: 22px;
+    font-weight: 400;
+    opacity: 0.55;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+    flex-shrink: 0;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 rgba(37, 40, 50, 0.14), 0 22px 34px -16px rgba(37, 40, 50, 0.45);
+  }
+  .btn:hover::after { transform: translateX(5px); opacity: 0.9; }
+  .btn:active { transform: translateY(0); box-shadow: 0 2px 0 rgba(37, 40, 50, 0.16); }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .btn-side {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .btn-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    background: rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+  .btn-inner { display: flex; flex-direction: column; min-width: 0; }
+  .btn-title { font-size: 22px; line-height: 1.15; }
+  .btn .sub {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    font-style: italic;
+    opacity: 0.82;
+    margin-top: 3px;
+  }
+
+  .btn-conversation {
+    background: linear-gradient(135deg, #E5A3B3 0%, var(--dusty-rose) 55%, #D4839A 100%);
+    color: var(--ink);
+  }
+  .btn-lessons {
+    background: linear-gradient(135deg, #9C4763 0%, var(--burgundy) 55%, var(--burgundy-deep) 100%);
+    color: var(--cream);
+  }
+  .btn-revision {
+    background: linear-gradient(135deg, #D6B263 0%, var(--ochre) 55%, #B98F3B 100%);
+    color: var(--ink);
+  }
+  .btn-final {
+    background: linear-gradient(135deg, #E5A3B3 0%, var(--dusty-rose) 55%, #D4839A 100%);
+    color: var(--ink);
+  }
+
+  /* Progress card */
+  .progress {
+    margin-top: 22px;
+    padding: 24px 28px 26px;
+    background: linear-gradient(135deg, #B5C1AE 0%, var(--sage) 60%, #9CA890 100%);
+    border-radius: 20px;
+    text-align: left;
+    box-shadow: 0 3px 0 rgba(37, 40, 50, 0.16), 0 16px 30px -18px rgba(37, 40, 50, 0.4);
+  }
+  .progress-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .level-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--burgundy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+    box-shadow: 0 2px 0 rgba(37, 40, 50, 0.15);
+  }
+  .progress-titles { flex: 1; min-width: 0; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .progress-label span:first-child { font-weight: 700; font-size: 17px; }
+  .progress-label span:last-child { font-style: italic; opacity: 0.8; }
+  .xp-line {
+    margin-top: 12px;
+    font-size: 14px;
+    font-style: italic;
+    opacity: 0.85;
+    color: var(--ink);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 20px;
+    background: rgba(37, 40, 50, 0.18);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(37, 40, 50, 0.15);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFFDF2, var(--cream));
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 12px rgba(255, 253, 242, 0.6);
+  }
+
+  /* Entrance animation */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero, .btn, .progress {
+    animation: rise 0.5s ease both;
+  }
+  .hero { animation-delay: 0.02s; }
+  .buttons .btn:nth-child(1) { animation-delay: 0.08s; }
+  .buttons .btn:nth-child(2) { animation-delay: 0.14s; }
+  .buttons .btn:nth-child(3) { animation-delay: 0.2s; }
+  .buttons .btn:nth-child(4) { animation-delay: 0.26s; }
+  .progress { animation-delay: 0.32s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 40px 16px 48px; }
+    .wordmark { font-size: 42px; }
+    .hero { padding: 34px 22px 30px; }
+    .bonjour { font-size: 46px; }
+    .buttons { grid-template-columns: 1fr; }
+    .btn { min-height: 86px; padding: 18px 20px; }
+    .btn-icon { width: 46px; height: 46px; font-size: 22px; }
+    .btn-title { font-size: 20px; }
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#8E3D56">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow">Français · A1</div>
+        <h1 class="wordmark">Parlo</h1>
+      </div>
+    </header>
+    <div class="rule"></div>
+
+    <main class="home">
+      <section class="hero" aria-label="Welcome">
+        <div class="sun" aria-hidden="true">☀️</div>
+        <div class="bonjour">Bonjour</div>
+        <p class="ready">Ready for your French adventure?</p>
+        <div class="hero-tags" aria-hidden="true">
+          <span class="tag"><span class="dot"></span>Unit 1</span>
+          <span class="tag sage"><span class="dot"></span>10 lessons</span>
+          <span class="tag ochre"><span class="dot"></span>Daily practice</span>
+        </div>
+      </section>
+
+      <nav class="buttons" aria-label="Main">
+        <a href="ai-conversation.html" class="btn btn-conversation btn-wide">
+          <span class="btn-side">
+            <span class="btn-icon" aria-hidden="true">💬</span>
+            <span class="btn-inner">
+              <span class="btn-title">AI Conversation</span>
+              <span class="sub">Speak French in real time</span>
+            </span>
+          </span>
+        </a>
+        <a href="lessons.html" class="btn btn-lessons">
+          <span class="btn-side">
+            <span class="btn-icon" aria-hidden="true">📘</span>
+            <span class="btn-inner">
+              <span class="btn-title">Lessons</span>
+              <span class="sub">Listen, write, read</span>
+            </span>
+          </span>
+        </a>
+        <a href="revision.html" class="btn btn-revision">
+          <span class="btn-side">
+            <span class="btn-icon" aria-hidden="true">🔁</span>
+            <span class="btn-inner">
+              <span class="btn-title">Revision</span>
+              <span class="sub">Review what you know</span>
+            </span>
+          </span>
+        </a>
+        <a href="final-test.html" class="btn btn-final btn-wide">
+          <span class="btn-side">
+            <span class="btn-icon" aria-hidden="true">🏆</span>
+            <span class="btn-inner">
+              <span class="btn-title">Final Test</span>
+              <span class="sub">DELF A1 style — 4 skills, pass to unlock A2</span>
+            </span>
+          </span>
+        </a>
+      </nav>
+
+      <section class="progress" aria-label="Learning progress">
+        <div class="progress-top">
+          <div class="level-badge" id="levelBadge" aria-hidden="true">1</div>
+          <div class="progress-titles">
+            <div class="progress-label">
+              <span id="levelLabel">Level 1</span>
+              <span id="nextLevelLabel">0% to Level 2</span>
+            </div>
+            <div class="xp-line" id="xpTotal">0 XP</div>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    try {
+      const map = JSON.parse(localStorage.getItem('parlo.lessonXp') || '{}') || {};
+      const spent = Number(localStorage.getItem('parlo.xpSpent') || 0);
+      const total = Math.max(0, Object.values(map).reduce((sum, item) => sum + (Number(item && item.xp) || 0), 0) - spent);
+      const XP_PER_PERCENT = 2;
+      const XP_PER_LEVEL = 100 * XP_PER_PERCENT; // 200 XP per level
+      const level = Math.floor(total / XP_PER_LEVEL) + 1;
+      const intoLevel = total % XP_PER_LEVEL;
+      const percent = Math.min(100, intoLevel / XP_PER_PERCENT);
+      document.getElementById('levelLabel').textContent = 'Level ' + level;
+      document.getElementById('levelBadge').textContent = level;
+      document.getElementById('nextLevelLabel').textContent = Math.floor(percent) + '% to Level ' + (level + 1);
+      document.getElementById('progressFill').style.width = percent + '%';
+      document.getElementById('xpTotal').textContent = total + ' XP total';
+      const track = document.querySelector('.progress-track');
+      if (track) track.setAttribute('aria-valuenow', String(Math.floor(percent)));
+    } catch (e) {}
+  </script>
+<script src="profile-widget.js?v=4"></script>
+</body>
+</html>
